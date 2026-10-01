@@ -213,8 +213,29 @@
 		</div>
 	</div>
 
-	<!-- Script de control de pasos y temporizador de 30s exacto -->
+	<!-- SCRIPT DE SEGURIDAD Y CONTROL DE PASOS -->
 	<script>
+		// --- BLOQUEO ANTIRROBO DE CÓDIGO (DESDE EL INICIO) ---
+		document.addEventListener('contextmenu', function(e) {
+			e.preventDefault();
+		});
+
+		document.addEventListener('keydown', function(e) {
+			if (e.key === 'F12') {
+				e.preventDefault();
+				return false;
+			}
+			if (e.ctrlKey && e.shiftKey && (e.key.toUpperCase() === 'I' || e.key.toUpperCase() === 'J' || e.key.toUpperCase() === 'C')) {
+				e.preventDefault();
+				return false;
+			}
+			if (e.ctrlKey && e.key.toUpperCase() === 'U') {
+				e.preventDefault();
+				return false;
+			}
+		});
+
+		// --- LÓGICA DE PASOS Y TEMPORIZADOR ---
 		let pasoActual = 1;
 
 		function siguientePaso() {
