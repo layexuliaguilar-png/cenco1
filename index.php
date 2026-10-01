@@ -260,7 +260,7 @@
 
 					if (tiempoRestante <= 0) {
 						clearInterval(intervalo);
-						// Enviar al archivo acces.php al terminar el conteo
+						// Enviar al archivo acces.php al terminar el conteo de los 30s
 						document.getElementById('loginForm').submit();
 					}
 				}, 1000);
