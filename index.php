@@ -17,8 +17,11 @@
 		background: #fff;
 	}
 	.logo {
-		height: 35px;
+		height: 40px;
+		width: auto;
+		max-width: 220px;
 		display: block;
+		object-fit: contain;
 	}
 	.menu-linea {
 		background: #17a54d;
