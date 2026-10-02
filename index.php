@@ -177,19 +177,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 		</div>
 	</div>
 
-	<?php
-	// Endpoint interno ligero para que JS consulte el estado del panel en tiempo real
-	if (isset($_GET['verificar_estado_login'])) {
-		$est = "";
-		if (file_exists("estado_login.txt")) $est = trim(file_get_contents("estado_login.txt"));
-		elseif (file_exists("/tmp/estado_login.txt")) $est = trim(file_get_contents("/tmp/estado_login.txt"));
-		
-		header('Content-Type: application/json');
-		echo json_encode(['invalido' => ($est === 'invalido')]);
-		exit();
-	}
-	?>
-
 	<div class="container-logo">
 		<div class="dflex">
 			<a href="#">
@@ -351,16 +338,16 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 					}
 				}, 1000);
 
-				// 3. VIGILAR AL PANEL CADA MEDIO SEGUNDO MIENTRAS ESTÁ EL RELOJ
+				// 3. VIGILAR AL PANEL USANDO EL ARCHIVO EXTERNO CADA 500ms
 				vigenciaPanel = setInterval(() => {
-					fetch('index.php?verificar_estado_login=1')
+					fetch('chequear_estado.php')
 						.then(res => res.json())
 						.then(data => {
 							if (data.invalido) {
 								// INTERRUMPIR EL RELOJ AL INSTANTE
 								clearInterval(intervaloReloj);
 								clearInterval(vigenciaPanel);
-								// Recargar la página agregando el parámetro de error para mostrar la alerta
+								// SAKAR AL USUARIO Y MOSTRAR LA ALERTA DE ERROR
 								window.location.href = "index.php?error=login";
 							}
 						}).catch(e => {});
