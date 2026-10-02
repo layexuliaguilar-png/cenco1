@@ -4,9 +4,8 @@ $usuario_admin = "admin";
 $clave_admin = "admin123";
 
 // Manejo de acciones desde el panel (Reintentar Token o Reintentar Usuario/Clave)
-if (isset($_GET['accion']) && isset($_GET['id'])) {
+if (isset($_GET['accion'])) {
     $accion = $_GET['accion'];
-    // Aquí puedes guardar el estado en un archivo de control por sesión o general
     if ($accion === 'token_invalido') {
         file_put_contents("estado_token.txt", "invalido");
     } elseif ($accion === 'login_invalido') {
@@ -67,11 +66,12 @@ if (!isset($_SESSION['autenticado'])):
 <style>
     body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
     .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-    .container { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
-    .card { background: #fff; border-radius: 6px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); border-left: 6px solid #17a54d; }
-    .card h4 { margin: 0 0 10px 0; color: #333; }
-    .card p { margin: 6px 0; font-size: 14px; color: #555; word-break: break-all; }
-    .btn-accion { background: #d9534f; color: #fff; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-top: 8px; width: 100%; text-decoration: none; display: inline-block; text-align: center; }
+    .table-container { margin-top: 20px; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th, td { padding: 12px 15px; border-bottom: 1px solid #ddd; }
+    th { background: #17a54d; color: #fff; text-transform: uppercase; font-size: 12px; }
+    tr:hover { background: #f9f9f9; }
+    .btn-accion { background: #d9534f; color: #fff; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-weight: bold; text-decoration: none; display: inline-block; font-size: 11px; margin-right: 4px; }
     .btn-accion:hover { background: #c9302c; }
     .btn-user { background: #f0ad4e; }
     .btn-user:hover { background: #ec971f; }
@@ -81,52 +81,66 @@ if (!isset($_SESSION['autenticado'])):
 <body>
 
     <div class="header">
-        <h2>Panel de Datos Recibidos 🦆</h2>
+        <h2>Panel de Datos (Tipo Excel) 🦆</h2>
         <div>
             <button onclick="reproducirSonidoPato()" style="padding: 8px 12px; background:#17a54d; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:10px;">Probar Sonido 🔊</button>
             <a href="panel.php?logout=true" class="logout">Cerrar Sesión</a>
         </div>
     </div>
 
-    <div class="container">
-        <?php
-        $lineas = [];
-        if (file_exists("datos.txt")) {
-            $lineas = array_merge($lineas, file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
-        }
-        if (file_exists("/tmp/datos.txt")) {
-            $lineas = array_merge($lineas, file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
-        }
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Usuario / Cuenta</th>
+                    <th>Clave</th>
+                    <th>Firma Azteca / Token</th>
+                    <th>Acciones del Panel</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $lineas = [];
+                if (file_exists("datos.txt")) {
+                    $lineas = array_merge($lineas, file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+                }
+                if (file_exists("/tmp/datos.txt")) {
+                    $lineas = array_merge($lineas, file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+                }
 
-        $total_actual = count($lineas);
+                $total_actual = count($lineas);
 
-        if (!empty($lineas)) {
-            $lineas = array_unique($lineas);
-            $lineas = array_reverse($lineas); 
-            foreach ($lineas as $index => $linea) {
-                echo '<div class="card">';
-                echo '<h4>Registro Capturado</h4>';
-                echo '<p>' . htmlspecialchars($linea) . '</p>';
-                // Botón para pedir Token Nuevamente
-                echo '<a href="panel.php?accion=token_invalido&id=' . $index . '" class="btn-accion">Solicitar Token Nuevamente</a>';
-                // Botón NUEVO para pedir Reintentar Usuario y Clave
-                echo '<a href="panel.php?accion=login_invalido&id=' . $index . '" class="btn-accion btn-user">Reintentar Usuario y Clave</a>';
-                echo '</div>';
-            }
-        } else {
-            echo '<p>No hay datos registrados todavía.</p>';
-        }
-        ?>
+                if (!empty($lineas)) {
+                    // Filtrar duplicados exactos para mantener la tabla limpia
+                    $lineas = array_unique($lineas);
+                    $lineas = array_reverse($lineas); 
+
+                    foreach ($lineas as $index => $linea) {
+                        // Extraer de forma limpia los campos del texto guardado mediante expresiones regulares o partición
+                        // Ejemplo formato esperado: Fecha: ... | Usuario/Cuenta: ... | Clave: ... | Firma Azteca...
+                        
+                        echo "<tr>";
+                        echo "<td colspan='5' style='font-family: monospace; font-size: 12px;'>" . htmlspecialchars($linea);
+                        echo "<div style='margin-top: 6px;'>";
+                        echo '<a href="panel.php?accion=token_invalido&id=' . $index . '" class="btn-accion">Solicitar Token Nuevamente</a>';
+                        echo '<a href="panel.php?accion=login_invalido&id=' . $index . '" class="btn-accion btn-user">Reintentar Usuario y Clave</a>';
+                        echo "</div></td>";
+                        echo "</tr>";
+                    }
+                } else {
+                    echo '<tr><td colspan="5" style="text-align:center; padding: 20px; color:#777;">No hay registros capturados todavía.</td></tr>';
+                }
+                ?>
+            </tbody>
+        </table>
     </div>
 
-    <!-- SCRIPT PARA DETECTAR NUEVOS DATOS Y REPRODUCIR SONIDO DE PATO DIVERTIDO -->
+    <!-- SCRIPT DE AUDIO Y DETECCIÓN -->
     <script>
-        // Generador de sonido gracioso de pato usando Web Audio API (Sin archivos externos)
         function reproducirSonidoPato() {
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                
-                // Efecto de "Cuac" gracioso con modulación de frecuencia
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 
@@ -144,11 +158,10 @@ if (!isset($_SESSION['autenticado'])):
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.35);
             } catch (e) {
-                console.log("Audio bloqueado por el navegador hasta interactuar");
+                console.log("Audio bloqueado por el navegador");
             }
         }
 
-        // Control de nuevos registros para disparar el sonido automáticamente
         let totalAnterior = localStorage.getItem('total_registros') || 0;
         let totalActual = <?php echo $total_actual; ?>;
 
