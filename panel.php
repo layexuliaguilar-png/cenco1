@@ -3,39 +3,37 @@ session_start();
 $usuario_admin = "admin";
 $clave_admin = "admin123";
 
-$archivo_bloqueados = "ips_bloqueadas.txt";
+$archivo_bloqueados = "/tmp/ips_bloqueadas.txt";
 
-// Asegurar existencia de archivos para evitar errores
-if (!file_exists("datos.txt")) {
-    @file_put_contents("datos.txt", "");
-}
+// Asegurar existencia de archivos exclusivamente en /tmp/ (única ruta con permisos en Render)
 if (!file_exists("/tmp/datos.txt")) {
     @file_put_contents("/tmp/datos.txt", "");
+}
+if (!file_exists("/tmp/estado_token.txt")) {
+    @file_put_contents("/tmp/estado_token.txt", "");
+}
+if (!file_exists("/tmp/estado_login.txt")) {
+    @file_put_contents("/tmp/estado_login.txt", "");
 }
 
 // Cargar IPs bloqueadas
 $ips_bloqueadas = [];
 if (file_exists($archivo_bloqueados)) {
     $ips_bloqueadas = file($archivo_bloqueados, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-} elseif (file_exists("/tmp/ips_bloqueadas.txt")) {
-    $ips_bloqueadas = file("/tmp/ips_bloqueadas.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 }
 
 // Manejo de acciones desde el panel
 if (isset($_GET['accion'])) {
     $accion =$_GET['accion'];
     if ($accion === 'token_invalido') {
-        @file_put_contents("estado_token.txt", "invalido");
         @file_put_contents("/tmp/estado_token.txt", "invalido");
-    } elseif ($accion === 'login_invalido') {                  @file_put_contents("estado_login.txt", "invalido");                  @file_put_contents("/tmp/estado_login.txt", "invalido");          } elseif ($accion === 'borrar_todo') {
-        @file_put_contents("datos.txt", "");
+    } elseif ($accion === 'login_invalido') {         @file_put_contents("/tmp/estado_login.txt", "invalido");     } elseif ($accion === 'borrar_todo') {
         @file_put_contents("/tmp/datos.txt", "");
     } elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
         if (!in_array($ip_a_bloquear,$ips_bloqueadas)) {
             $ips_bloqueadas[] =$ip_a_bloquear;
             @file_put_contents($archivo_bloqueados, implode(PHP_EOL,$ips_bloqueadas) . PHP_EOL);
-            @file_put_contents("/tmp/ips_bloqueadas.txt", implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
         }
     } elseif ($accion === 'desbloquear_ip' && isset($_GET['ip'])) {
         $ip_a_liberar = trim($_GET['ip']);
@@ -43,7 +41,6 @@ if (isset($_GET['accion'])) {
             return trim($i) !==$ip_a_liberar;
         });
         @file_put_contents($archivo_bloqueados, implode(PHP_EOL,$ips_bloqueadas) . PHP_EOL);
-        @file_put_contents("/tmp/ips_bloqueadas.txt", implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
     }
     header("Location: panel.php");
     exit();
@@ -65,14 +62,9 @@ if (isset($_GET['logout'])) {
 
 // --- ENDPOINT INTERNO PARA CONSULTA ULTRARRÁPIDA (AJAX) ---
 if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {$lineas = [];
-    if (file_exists("datos.txt")) {
-        $lineas = array_merge($lineas, (array)@file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
-    }
     if (file_exists("/tmp/datos.txt")) {
-        $lineas = array_merge($lineas, (array)@file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+        $lineas = (array)@file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     }
-    // Eliminar duplicados exactos si se escribieron en ambos lados
-    $lineas = array_unique($lineas);
     
     header('Content-Type: application/json');
     echo json_encode([
