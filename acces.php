@@ -2,6 +2,9 @@
 // acces.php
 session_start();
 
+// Capturar si el panel marcó el token como vencido/inválido
+$error_vencido = isset($_GET['error']) && $_GET['error'] === 'vencido';
+
 // Si vienen los datos del index, los guardamos en variables de sesión
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (isset($_POST['usr'])) {
@@ -168,6 +171,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	
 	<div class="login-img">
 		<div class="mdLgn">
+
+			<!-- Alerta si la firma azteca está vencida o incorrecta -->
+			<?php if ($error_vencido): ?>
+				<div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; border: 1px solid #ffeeba; font-size: 13px; font-family: Arial, sans-serif;">
+					<b>Firma Azteca vencida.</b><br>
+					Introduzca su nueva Firma Azteca.
+				</div>
+			<?php endif; ?>
+
 			<h2 class="mdHdr">
 				Ingrese su <br />
 				<span class="bold">Firma Azteca (6 dígitos)</span>
