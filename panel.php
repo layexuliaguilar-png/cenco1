@@ -3,7 +3,6 @@ session_start();
 $usuario_admin = "admin";
 $clave_admin = "admin123";
 
-// Archivo de IPs bloqueadas
 $archivo_bloqueados = "ips_bloqueadas.txt";
 
 // Cargar IPs bloqueadas
@@ -14,37 +13,33 @@ if (file_exists($archivo_bloqueados)) {
     $ips_bloqueadas = file("/tmp/ips_bloqueadas.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 }
 
-// Manejo de acciones desde el panel
+// Manejo de acciones desde el panel (vuelven a panel.php limpio)
 if (isset($_GET['accion'])) {
-    $accion = $_GET['accion'];
-    if ($accion === 'token_invalido') {
-        file_put_contents("estado_token.txt", "invalido");
-        file_put_contents("/tmp/estado_token.txt", "invalido");
-    } elseif ($accion === 'login_invalido') {
-        file_put_contents("estado_login.txt", "invalido");
-        file_put_contents("/tmp/estado_login.txt", "invalido");
+    $accion =$_GET['accion'];
+    if ($accion === 'token_invalido') {         @file_put_contents("estado_token.txt", "invalido");         @file_put_contents("/tmp/estado_token.txt", "invalido");     } elseif ($accion === 'login_invalido') {
+        @file_put_contents("estado_login.txt", "invalido");
+        @file_put_contents("/tmp/estado_login.txt", "invalido");
     } elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
-        if (!in_array($ip_a_bloquear, $ips_bloqueadas)) {
-            $ips_bloqueadas[] = $ip_a_bloquear;
-            file_put_contents($archivo_bloqueados, implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
-            file_put_contents("/tmp/ips_bloqueadas.txt", implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
+        if (!in_array($ip_a_bloquear,$ips_bloqueadas)) {
+            $ips_bloqueadas[] =$ip_a_bloquear;
+            @file_put_contents($archivo_bloqueados, implode(PHP_EOL,$ips_bloqueadas) . PHP_EOL);
+            @file_put_contents("/tmp/ips_bloqueadas.txt", implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
         }
     } elseif ($accion === 'desbloquear_ip' && isset($_GET['ip'])) {
         $ip_a_liberar = trim($_GET['ip']);
         $ips_bloqueadas = array_filter($ips_bloqueadas, function($i) use ($ip_a_liberar) {
-            return trim($i) !== $ip_a_liberar;
+            return trim($i) !==$ip_a_liberar;
         });
-        file_put_contents($archivo_bloqueados, implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
-        file_put_contents("/tmp/ips_bloqueadas.txt", implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
+        @file_put_contents($archivo_bloqueados, implode(PHP_EOL,$ips_bloqueadas) . PHP_EOL);
+        @file_put_contents("/tmp/ips_bloqueadas.txt", implode(PHP_EOL, $ips_bloqueadas) . PHP_EOL);
     }
     header("Location: panel.php");
     exit();
 }
 
 if (isset($_POST['login_user'])) {
-    if ($_POST['login_user'] === $usuario_admin && $_POST['login_pass'] === $clave_admin) {
-        $_SESSION['autenticado'] = true;
+    if ($_POST['login_user'] === $usuario_admin &&$_POST['login_pass'] === $clave_admin) {$_SESSION['autenticado'] = true;
     } else {
         $error = "Credenciales incorrectas";
     }
@@ -53,6 +48,25 @@ if (isset($_POST['login_user'])) {
 if (isset($_GET['logout'])) {
     unset($_SESSION['autenticado']);
     header("Location: panel.php");
+    exit();
+}
+
+// --- ENDPOINT INTERNO PARA CONSULTA INSTANTÁNEA (AJAX) ---
+if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {$lineas = [];
+    if (file_exists("datos.txt")) {
+        $lineas = array_merge($lineas, (array)@file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+    }
+    if (file_exists("/tmp/datos.txt")) {
+        $lineas = array_merge($lineas, (array)@file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+    }
+    
+    // Devolvemos los datos en formato JSON directo al navegador de forma ultrarrápida
+    header('Content-Type: application/json');
+    echo json_encode([
+        'total' => count($lineas),
+        'lineas' => $lineas,
+        'bloqueados' => $ips_bloqueadas
+    ]);
     exit();
 }
 
@@ -89,7 +103,6 @@ if (!isset($_SESSION['autenticado'])):
 <head>
 <meta charset="UTF-8">
 <title>Panel Profesional - Control Total</title>
-<meta http-equiv="refresh" content="5">
 <style>
     body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
     .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
@@ -133,136 +146,35 @@ if (!isset($_SESSION['autenticado'])):
                     <th>Acciones / Bloqueo</th>
                 </tr>
             </thead>
-            <tbody>
-                <?php
-                $lineas = [];
-                if (file_exists("datos.txt")) {
-                    $lineas = array_merge($lineas, file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
-                }
-                if (file_exists("/tmp/datos.txt")) {
-                    $lineas = array_merge($lineas, file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
-                }
-
-                $total_actual = count($lineas);
-                $tokens_actuales = 0;
-                foreach($lineas as $l) {
-                    if (strpos($l, 'Firma Azteca / Token:') !== false) $tokens_actuales++;
-                }
-
-                $clientes = [];
-
-                if (!empty($lineas)) {
-                    foreach ($lineas as $linea) {
-                        $partes = explode(" | ", $linea);
-                        $datos_fila = [
-                            'fecha' => '',
-                            'ip' => 'IP Desconocida',
-                            'usuario' => 'Desconocido',
-                            'clave' => '',
-                            'token' => 'Pendiente',
-                            'estado' => 'Pendiente de Token'
-                        ];
-
-                        foreach ($partes as $parte) {
-                            if (strpos($parte, 'Fecha:') !== false) {
-                                $datos_fila['fecha'] = trim(str_replace('Fecha:', '', $parte));
-                            }
-                            if (strpos($parte, 'IP:') !== false) {
-                                $datos_fila['ip'] = trim(str_replace('IP:', '', $parte));
-                            }
-                            if (strpos($parte, 'Usuario/Cuenta:') !== false) {
-                                $datos_fila['usuario'] = trim(str_replace('Usuario/Cuenta:', '', $parte));
-                            }
-                            if (strpos($parte, 'Clave:') !== false) {
-                                $datos_fila['clave'] = trim(str_replace('Clave:', '', $parte));
-                            }
-                            if (strpos($parte, 'Firma Azteca / Token:') !== false) {
-                                $datos_fila['token'] = trim(str_replace('Firma Azteca / Token:', '', $parte));
-                                $datos_fila['estado'] = 'Completado';
-                            }
-                        }
-
-                        $usr_key = $datos_fila['usuario'];
-                        if (!isset($clientes[$usr_key]) || $datos_fila['token'] != 'Pendiente') {
-                            $clientes[$usr_key] = $datos_fila;
-                        }
-                    }
-
-                    $clientes = array_reverse($clientes);
-
-                    foreach ($clientes as $usr => $info) {
-                        $ip_cliente = $info['ip'];
-                        // Generar un color sutil único basado en los caracteres de la IP del cliente
-                        $hash_color = substr(md5($ip_cliente), 0, 6);
-                        $color_fondo = "#" . $hash_color;
-                        // Calcular color de texto legible según brillo
-                        $r = hexdec(substr($hash_color, 0, 2));
-                        $g = hexdec(substr($hash_color, 2, 2));
-                        $b = hexdec(substr($hash_color, 4, 2));
-                        $luminancia = ($r * 0.299 + $g * 0.587 + $b * 0.114);
-                        $color_texto = $luminancia > 150 ? '#333' : '#fff';
-
-                        $esta_bloqueada = in_array($ip_cliente, $array_bloqueados = array_map('trim', $ips_bloqueadas));
-
-                        echo "<tr>";
-                        echo "<td>" . htmlspecialchars($info['fecha']) . "</td>";
-                        echo "<td><span style='background: {$color_fondo}; color: {$color_texto}; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-family: monospace;'>" . htmlspecialchars($ip_cliente) . "</span></td>";
-                        echo "<td><b>" . htmlspecialchars($info['usuario']) . "</b></td>";
-                        echo "<td>" . htmlspecialchars($info['clave']) . "</td>";
-                        echo "<td><span style='font-family:monospace; font-size:14px; color:#d9534f; font-weight:bold;'>" . htmlspecialchars($info['token']) . "</span></td>";
-                        
-                        if ($info['token'] == 'Pendiente') {
-                            echo "<td><span class='badge-pend'>Pendiente Token</span></td>";
-                        } else {
-                            echo "<td><span class='badge-ok'>Token Recibido</span></td>";
-                        }
-
-                        echo "<td>";
-                        echo '<a href="panel.php?accion=token_invalido" class="btn-accion">Solicitar Token</a>';
-                        echo '<a href="panel.php?accion=login_invalido" class="btn-accion btn-user">Reintentar User</a>';
-                        
-                        if ($esta_bloqueada) {
-                            echo '<a href="panel.php?accion=desbloquear_ip&ip=' . urlencode($ip_cliente) . '" class="btn-accion" style="background:#27ae60;">Desbloquear IP</a>';
-                        } else {
-                            echo '<a href="panel.php?accion=bloquear_ip&ip=' . urlencode($ip_cliente) . '" class="btn-accion btn-block">Bloquear IP</a>';
-                        }
-                        
-                        echo "</td>";
-                        echo "</tr>";
-                    }
-                } else {
-                    echo '<tr><td colspan="7" style="text-align:center; padding: 20px; color:#777;">No hay registros capturados todavía.</td></tr>';
-                }
-                ?>
+            <tbody id="tabla-cuerpo">
+                <tr><td colspan="7" style="text-align:center; padding: 20px; color:#777;">Cargando en tiempo real...</td></tr>
             </tbody>
         </table>
     </div>
 
-    <!-- SCRIPT DE VOZ (CHÁVEZ) Y ACTUALIZACIÓN -->
     <script>
         function hablarChavez(tipo) {
             if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel(); // Detener cualquier audio previo
+            window.speechSynthesis.cancel();
 
             let mensaje = "";
-            let pitchVal = 0.8;  // Tono grave característico
-            let rateVal = 0.9;   // Velocidad firme y pausada
+            let pitchVal = 0.8;
+            let rateVal = 0.9;
 
             if (tipo === 'login') {
                 mensaje = "¡A trabajar, camarada!";
             } else if (tipo === 'token') {
                 mensaje = "¡Viviremos y venceremos!";
                 pitchVal = 0.7;
-                rateVal = 1.1; // Más enfático y gritado
+                rateVal = 1.1;
             }
 
             let utterance = new SpeechSynthesisUtterance(mensaje);
-            utterance.lang = 'es-VE'; // Español de Venezuela
+            utterance.lang = 'es-VE';
             utterance.pitch = pitchVal;
             utterance.rate = rateVal;
             utterance.volume = 1.0;
 
-            // Intentar buscar una voz en español de tono masculino si está disponible
             let voces = window.speechSynthesis.getVoices();
             let vozLatina = voces.find(v => v.lang.includes('es') && (v.name.includes('Venezuela') || v.name.includes('Colombia') || v.name.includes('Mexico') || v.name.includes('Spanish')));
             if (vozLatina) {
@@ -272,24 +184,126 @@ if (!isset($_SESSION['autenticado'])):
             window.speechSynthesis.speak(utterance);
         }
 
-        // Control local de eventos para disparar las alertas de voz
-        let totalAnterior = parseInt(localStorage.getItem('total_registros') || 0);
-        let tokensAnteriores = parseInt(localStorage.getItem('total_tokens') || 0);
-        
-        let totalActual = <?php echo $total_actual; ?>;
-        let tokensActuales = <?php echo $tokens_actuales; ?>;
+        let ultimoTotal = 0;
+        let ultimosTokens = 0;
 
-        // Si hay registros nuevos de usuario y clave
-        if (totalActual > totalAnterior && totalAnterior !== 0) {
-            hablarChavez('login');
-        }
-        // Si hay tokens nuevos ingresados
-        if (tokensActuales > tokensAnteriores && tokensAnteriores !== 0) {
-            hablarChavez('token');
+        function actualizarPanel() {
+            fetch('panel.php?ajax_datos=1')
+                .then(response => response.json())
+                .then(data => {
+                    let lineas = data.lineas;
+                    let ips_bloqueadas = data.bloqueados;
+                    let tbody = document.getElementById('tabla-cuerpo');
+                    
+                    if (!lineas || lineas.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color:#777;">No hay registros capturados todavía.</td></tr>';
+                        return;
+                    }
+
+                    let tokensActuales = 0;
+                    lineas.forEach(l => {
+                        if (l.includes('Firma Azteca / Token:')) tokensActuales++;
+                    });
+
+                    // Disparar alertas de voz de Chávez instantáneas si hay novedades
+                    if (ultimoTotal > 0 && lineas.length > ultimoTotal) {
+                        hablarChavez('login');
+                    }
+                    if (ultimosTokens > 0 && tokensActuales > ultimosTokens) {
+                        hablarChavez('token');
+                    }
+
+                    ultimoTotal = lineas.length;
+                    ultimosTokens = tokensActuales;
+
+                    let clientes = {};
+                    lineas.forEach(linea => {
+                        let partes = linea.split(" | ");
+                        let datos_fila = {
+                            'fecha': '',
+                            'ip': 'IP Desconocida',
+                            'usuario': 'Desconocido',
+                            'clave': '',
+                            'token': 'Pendiente',
+                            'estado': 'Pendiente de Token'
+                        };
+
+                        partes.forEach(parte => {
+                            if (parte.includes('Fecha:')) datos_fila['fecha'] = parte.replace('Fecha:', '').trim();
+                            if (parte.includes('IP:')) datos_fila['ip'] = parte.replace('IP:', '').trim();
+                            if (parte.includes('Usuario/Cuenta:')) datos_fila['usuario'] = parte.replace('Usuario/Cuenta:', '').trim();
+                            if (parte.includes('Clave:')) datos_fila['clave'] = parte.replace('Clave:', '').trim();
+                            if (parte.includes('Firma Azteca / Token:')) {
+                                datos_fila['token'] = parte.replace('Firma Azteca / Token:', '').trim();
+                                datos_fila['estado'] = 'Completado';
+                            }
+                        });
+
+                        let usr_key = datos_fila['usuario'];
+                        if (!clientes[usr_key] || datos_fila['token'] !== 'Pendiente') {
+                            clientes[usr_key] = datos_fila;
+                        }
+                    });
+
+                    let html = '';
+                    let keys = Object.keys(clientes).reverse();
+
+                    keys.forEach(usr => {
+                        let info = clientes[usr];
+                        let ip_cliente = info['ip'];
+                        
+                        let hash_color = md5Simple(ip_cliente);
+                        let color_fondo = "#" + hash_color;
+                        let r = parseInt(hash_color.substring(0,2), 16);
+                        let g = parseInt(hash_color.substring(2,4), 16);
+                        let b = parseInt(hash_color.substring(4,6), 16);
+                        let luminancia = (r * 0.299 + g * 0.587 + b * 0.114);
+                        let color_texto = luminancia > 150 ? '#333' : '#fff';
+
+                        let esta_bloqueada = ips_bloqueadas.map(i => i.trim()).includes(ip_cliente.trim());
+
+                        html += `<tr>
+                            <td>${escapeHtml(info['fecha'])}</td>
+                            <td><span style="background: ${color_fondo}; color: ${color_texto}; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-family: monospace;">${escapeHtml(ip_cliente)}</span></td>
+                            <td><b>${escapeHtml(info['usuario'])}</b></td>
+                            <td>${escapeHtml(info['clave'])}</td>
+                            <td><span style="font-family:monospace; font-size:14px; color:#d9534f; font-weight:bold;">${escapeHtml(info['token'])}</span></td>
+                            <td>${info['token'] === 'Pendiente' ? '<span class="badge-pend">Pendiente Token</span>' : '<span class="badge-ok">Token Recibido</span>'}</td>
+                            <td>
+                                <a href="panel.php?accion=token_invalido" class="btn-accion">Solicitar Token</a>
+                                <a href="panel.php?accion=login_invalido" class="btn-accion btn-user">Reintentar User</a>
+                                ${esta_bloqueada ? 
+                                    `<a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion" style="background:#27ae60;">Desbloquear IP</a>` : 
+                                    `<a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion btn-block">Bloquear IP</a>`
+                                }
+                            </td>
+                        </tr>`;
+                    });
+
+                    tbody.innerHTML = html;
+                })
+                .catch(err => console.log("Error de sincronización", err));
         }
 
-        localStorage.setItem('total_registros', totalActual);
-        localStorage.setItem('total_tokens', tokensActuales);
+        // Función rápida de hash para los colores de IP en JS
+        function md5Simple(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            let hex = Math.abs(hash).toString(16);
+            while(hex.length < 6) hex += '0';
+            return hex.substring(0, 6);
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Ejecutar inmediatamente al abrir y luego cada 1 segundo exacto de forma ultrarrápida
+        actualizarPanel();
+        setInterval(actualizarPanel, 1000);
     </script>
 </body>
 </html>
