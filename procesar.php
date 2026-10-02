@@ -13,6 +13,7 @@ if (!file_exists($ruta)) {
     @file_put_contents($ruta, "");
 }
 
+// 1. SI RECIBE DATOS POR FORMULARIO (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // CASO A: Si viene el Token / Firma Azteca
@@ -48,17 +49,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// CASO C: Controladores de botones del panel (Reintentar Usuario/Clave o Error de Token)
+// 2. SI EL PANEL ENVÍA ORDENES POR LA URL (GET)
 if (isset($_GET['accion'])) {
     $accion = $_GET['accion'];
 
-    // Si el panel ordena reintentar por usuario o clave mal
-    if ($accion === 'reintentar_login') {
+    // Si el panel hace clic en "Solicitar Token"
+    if ($accion === 'token_invalido') {
+        @file_put_contents("/tmp/estado_token.txt", "invalido");
+        header("Location: acces.php?error=vencido");
+        exit();
+    }
+    
+    // Si el panel hace clic en "Reintentar User"
+    if ($accion === 'login_invalido' || $accion === 'reintentar_login') {
+        @file_put_contents("/tmp/estado_login.txt", "invalido");
         header("Location: index.php?error=datos_incorrectos");
         exit();
     }
     
-    // Si el panel ordena reintentar la Firma Azteca (vencida)
+    // Si el panel ordena reintentar la Firma Azteca
     if ($accion === 'reintentar_token') {
         header("Location: acces.php?error=vencido");
         exit();
