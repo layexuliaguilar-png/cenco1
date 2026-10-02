@@ -73,8 +73,10 @@ if (!isset($_SESSION['autenticado'])):
 
     <div class="container">
         <?php
-        if (file_exists("datos.txt")) {
-            $lineas = file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        // Lectura desde la ruta temporal permitida en Render
+        $archivo_datos = "/tmp/datos.txt";
+        if (file_exists($archivo_datos)) {
+            $lineas = file($archivo_datos, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
             $lineas = array_reverse($lineas); // Mostrar los más recientes primero
             foreach ($lineas as $linea) {
                 echo '<div class="card">';
