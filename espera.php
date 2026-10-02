@@ -55,20 +55,20 @@ if (!isset($_SESSION['usuario'])) {
 	</div>
 
 	<script>
-		// Comprobar el estado del token cada 2 segundos con el panel
+		// Comprobar el estado del token cada 0.5 segundos (500 milisegundos) para que vuele
 		setInterval(() => {
 			fetch('verificar_estado.php')
 				.then(response => response.json())
 				.then(data => {
 					if (data.estado === 'invalido') {
-						// Si tú le diste a "Solicitar Token Nuevamente" en el panel
+						// Si le diste a "Solicitar Token Nuevamente" en el panel
 						window.location.href = "acces.php?error=invalido";
 					} else if (data.estado === 'aprobado') {
 						// Si todo es correcto, mandar a la oficial
 						window.location.href = "https://www.bancoazteca.com.mx/";
 					}
 				});
-		}, 2000);
+		}, 500);
 	</script>
 </body>
 </html>
