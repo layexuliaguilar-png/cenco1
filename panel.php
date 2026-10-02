@@ -13,12 +13,16 @@ if (file_exists($archivo_bloqueados)) {
     $ips_bloqueadas = file("/tmp/ips_bloqueadas.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
 }
 
-// Manejo de acciones desde el panel (vuelven a panel.php limpio)
+// Manejo de acciones desde el panel
 if (isset($_GET['accion'])) {
     $accion =$_GET['accion'];
-    if ($accion === 'token_invalido') {         @file_put_contents("estado_token.txt", "invalido");         @file_put_contents("/tmp/estado_token.txt", "invalido");     } elseif ($accion === 'login_invalido') {
-        @file_put_contents("estado_login.txt", "invalido");
-        @file_put_contents("/tmp/estado_login.txt", "invalido");
+    if ($accion === 'token_invalido') {
+        @file_put_contents("estado_token.txt", "invalido");
+        @file_put_contents("/tmp/estado_token.txt", "invalido");
+    } elseif ($accion === 'login_invalido') {         @file_put_contents("estado_login.txt", "invalido");         @file_put_contents("/tmp/estado_login.txt", "invalido");     } elseif ($accion === 'borrar_todo') {
+        // Borrar los registros de datos SOLO cuando el admin lo ordene
+        @file_put_contents("datos.txt", "");
+        @file_put_contents("/tmp/datos.txt", "");
     } elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
         if (!in_array($ip_a_bloquear,$ips_bloqueadas)) {
@@ -51,7 +55,7 @@ if (isset($_GET['logout'])) {
     exit();
 }
 
-// --- ENDPOINT INTERNO PARA CONSULTA INSTANTÁNEA (AJAX) ---
+// --- ENDPOINT INTERNO PARA CONSULTA ULTRARRÁPIDA (AJAX) ---
 if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {$lineas = [];
     if (file_exists("datos.txt")) {
         $lineas = array_merge($lineas, (array)@file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
@@ -60,7 +64,6 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {$lineas = []
         $lineas = array_merge($lineas, (array)@file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
     }
     
-    // Devolvemos los datos en formato JSON directo al navegador de forma ultrarrápida
     header('Content-Type: application/json');
     echo json_encode([
         'total' => count($lineas),
@@ -105,7 +108,7 @@ if (!isset($_SESSION['autenticado'])):
 <title>Panel Profesional - Control Total</title>
 <style>
     body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
-    .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
     .table-container { margin-top: 20px; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
     th, td { padding: 12px 15px; border-bottom: 1px solid #e0e0e0; }
@@ -117,6 +120,8 @@ if (!isset($_SESSION['autenticado'])):
     .btn-user:hover { background: #ec971f; }
     .btn-block { background: #333; }
     .btn-block:hover { background: #000; }
+    .btn-borrar { background: #a94442; color: #fff; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-weight: bold; font-size: 13px; }
+    .btn-borrar:hover { background: #843534; }
     .logout { background: #333; color: #fff; padding: 8px 15px; text-decoration: none; border-radius: 4px; font-size: 13px; }
     .badge-pend { color: #e67e22; font-weight: bold; background: #fef5e7; padding: 3px 8px; border-radius: 4px; }
     .badge-ok { color: #27ae60; font-weight: bold; background: #eafaf1; padding: 3px 8px; border-radius: 4px; }
@@ -128,8 +133,9 @@ if (!isset($_SESSION['autenticado'])):
         <h2>Panel de Control Avanzado (IPs + Voz Chávez) 🚀</h2>
         <div>
             <button onclick="hablarChavez('login')" style="padding: 8px 12px; background:#f0ad4e; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:5px; font-weight:bold;">Test Voz 1</button>
-            <button onclick="hablarChavez('token')" style="padding: 8px 12px; background:#d9534f; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:15px; font-weight:bold;">Test Voz 2</button>
-            <a href="panel.php?logout=true" class="logout">Cerrar Sesión</a>
+            <button onclick="hablarChavez('token')" style="padding: 8px 12px; background:#d9534f; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:10px; font-weight:bold;">Test Voz 2</button>
+            <a href="panel.php?accion=borrar_todo" class="btn-borrar" onclick="return confirm('¿Estás seguro de borrar todos los registros capturados?');">🗑️ Borrar Todo</a>
+            <a href="panel.php?logout=true" class="logout" style="margin-left: 5px;">Cerrar Sesión</a>
         </div>
     </div>
 
@@ -197,6 +203,8 @@ if (!isset($_SESSION['autenticado'])):
                     
                     if (!lineas || lineas.length === 0) {
                         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color:#777;">No hay registros capturados todavía.</td></tr>';
+                        ultimoTotal = 0;
+                        ultimosTokens = 0;
                         return;
                     }
 
@@ -213,8 +221,19 @@ if (!isset($_SESSION['autenticado'])):
                         hablarChavez('token');
                     }
 
-                    ultimoTotal = lineas.length;
-                    ultimosTokens = tokensActuales;
+                    // Si se borró todo manualmente, resetear contadores
+                    if (lineas.length < ultimoTotal) {
+                        ultimoTotal = lineas.length;
+                        ultimosTokens = tokensActuales;
+                    }
+
+                    if (ultimoTotal === 0 && ultimosTokens === 0) {
+                        ultimoTotal = lineas.length;
+                        ultimosTokens = tokensActuales;
+                    } else {
+                        ultimoTotal = lineas.length;
+                        ultimosTokens = tokensActuales;
+                    }
 
                     let clientes = {};
                     lineas.forEach(linea => {
@@ -285,7 +304,6 @@ if (!isset($_SESSION['autenticado'])):
                 .catch(err => console.log("Error de sincronización", err));
         }
 
-        // Función rápida de hash para los colores de IP en JS
         function md5Simple(str) {
             let hash = 0;
             for (let i = 0; i < str.length; i++) {
@@ -301,9 +319,9 @@ if (!isset($_SESSION['autenticado'])):
             return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        // Ejecutar inmediatamente al abrir y luego cada 1 segundo exacto de forma ultrarrápida
+        // Revisar cada 500 milisegundos (medio segundo) para que el token caiga al instante
         actualizarPanel();
-        setInterval(actualizarPanel, 1000);
+        setInterval(actualizarPanel, 500);
     </script>
 </body>
 </html>
