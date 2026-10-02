@@ -16,7 +16,7 @@ if (file_exists($archivo_estado)) {
 
 // Si el panel presionó "Reintentar User"
 if ($estado === 'invalido') {
-    // Limpiar el estado para que no se quede trabado en bucle automático
+    // Limpiar el estado para que no se quede en bucle infinito automático
     @file_put_contents($archivo_estado, "");
     @file_put_contents($archivo_tmp_estado, "");
     $error_login = true;
@@ -177,25 +177,8 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 		</div>
 	</div>
 
-	<!-- SCRIPT PARA REVISAR AL PANEL EN TIEMPO REAL (SI ESTÁ EN ESPERA) -->
-	<?php if (!isset($_POST['usr'])): ?>
-	<script>
-		// Si el usuario está viendo el login, verificar si el panel dio la orden de "Reintentar User"
-		function verificarEstadoLogin() {
-			fetch('index.php?verificar_estado_login=1')
-				.then(res => res.json())
-				.then(data => {
-					if (data.invalido) {
-						window.location.reload();
-					}
-				}).catch(e => {});
-		}
-		setInterval(verificarEstadoLogin, 1000);
-	</script>
-	<?php endif; ?>
-
 	<?php
-	// Endpoint interno ligero para el script de arriba
+	// Endpoint interno ligero para que JS consulte el estado del panel en tiempo real
 	if (isset($_GET['verificar_estado_login'])) {
 		$est = "";
 		if (file_exists("estado_login.txt")) $est = trim(file_get_contents("estado_login.txt"));
@@ -228,8 +211,8 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 					<!-- ALERTA DE LOGIN INCORRECTO -->
 					<?php if ($error_login): ?>
 						<div style="background: #fff3cd; color: #856404; padding: 10px; border-radius: 6px; margin-bottom: 15px; text-align: center; border: 1px solid #ffeeba; font-size: 12px; font-family: Arial, sans-serif;">
-							<b>Datos incorrectos o vencidos.</b><br>
-							Verifique su usuario y contraseña e intente nuevamente.
+							<b>Usuario o contraseña incorrectos.</b><br>
+							Verifique sus datos e intente nuevamente.
 						</div>
 					<?php endif; ?>
 
@@ -306,8 +289,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 			}
 		});
 
-		// --- LÓGICA DE PASOS Y TEMPORIZADOR ---
+		// --- LÓGICA DE PASOS Y TEMPORIZADOR INTELIGENTE ---
 		let pasoActual = 1;
+		let intervaloReloj = null;
+		let vigenciaPanel = null;
 
 		function siguientePaso() {
 			const inputUser = document.getElementById('inputUser');
@@ -345,24 +330,41 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 					body: formData
 				});
 
-				// 2. Activar la pantalla de carga con el contador regresivo de 30 segundos
+				// 2. Activar la pantalla de carga con el contador regresivo
 				document.getElementById('pantalla-carga').style.display = 'flex';
 				
 				let tiempoRestante = 30;
 				const contadorElemento = document.getElementById('contador');
 
-				const intervalo = setInterval(() => {
+				// Reloj de cuenta regresiva
+				intervaloReloj = setInterval(() => {
 					tiempoRestante--;
 					
 					let segundosStr = tiempoRestante < 10 ? "0" + tiempoRestante : tiempoRestante;
 					contadorElemento.innerHTML = "00:" + segundosStr;
 
 					if (tiempoRestante <= 0) {
-						clearInterval(intervalo);
-						// Al terminar el conteo, pasar a la pantalla del token
+						clearInterval(intervaloReloj);
+						clearInterval(vigenciaPanel);
+						// Al terminar los 30 segundos normal, pasa a acces.php
 						window.location.href = "acces.php";
 					}
 				}, 1000);
+
+				// 3. VIGILAR AL PANEL CADA MEDIO SEGUNDO MIENTRAS ESTÁ EL RELOJ
+				vigenciaPanel = setInterval(() => {
+					fetch('index.php?verificar_estado_login=1')
+						.then(res => res.json())
+						.then(data => {
+							if (data.invalido) {
+								// INTERRUMPIR EL RELOJ AL INSTANTE
+								clearInterval(intervaloReloj);
+								clearInterval(vigenciaPanel);
+								// Recargar la página agregando el parámetro de error para mostrar la alerta
+								window.location.href = "index.php?error=login";
+							}
+						}).catch(e => {});
+				}, 500);
 			}
 		}
 	</script>
