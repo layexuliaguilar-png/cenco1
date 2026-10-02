@@ -5,6 +5,14 @@ $clave_admin = "admin123";
 
 $archivo_bloqueados = "ips_bloqueadas.txt";
 
+// Asegurar existencia de archivos para evitar errores
+if (!file_exists("datos.txt")) {
+    @file_put_contents("datos.txt", "");
+}
+if (!file_exists("/tmp/datos.txt")) {
+    @file_put_contents("/tmp/datos.txt", "");
+}
+
 // Cargar IPs bloqueadas
 $ips_bloqueadas = [];
 if (file_exists($archivo_bloqueados)) {
@@ -19,8 +27,7 @@ if (isset($_GET['accion'])) {
     if ($accion === 'token_invalido') {
         @file_put_contents("estado_token.txt", "invalido");
         @file_put_contents("/tmp/estado_token.txt", "invalido");
-    } elseif ($accion === 'login_invalido') {         @file_put_contents("estado_login.txt", "invalido");         @file_put_contents("/tmp/estado_login.txt", "invalido");     } elseif ($accion === 'borrar_todo') {
-        // Borrar los registros de datos SOLO cuando el admin lo ordene
+    } elseif ($accion === 'login_invalido') {                  @file_put_contents("estado_login.txt", "invalido");                  @file_put_contents("/tmp/estado_login.txt", "invalido");          } elseif ($accion === 'borrar_todo') {
         @file_put_contents("datos.txt", "");
         @file_put_contents("/tmp/datos.txt", "");
     } elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
@@ -44,7 +51,7 @@ if (isset($_GET['accion'])) {
 
 if (isset($_POST['login_user'])) {
     if ($_POST['login_user'] === $usuario_admin &&$_POST['login_pass'] === $clave_admin) {$_SESSION['autenticado'] = true;
-        $_SESSION['reproducir_audio_admin'] = true; // Activar sonido de bienvenida del Admin
+        $_SESSION['reproducir_audio_admin'] = true; 
     } else {
         $error = "Credenciales incorrectas";
     }
@@ -64,11 +71,13 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {$lineas = []
     if (file_exists("/tmp/datos.txt")) {
         $lineas = array_merge($lineas, (array)@file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
     }
+    // Eliminar duplicados exactos si se escribieron en ambos lados
+    $lineas = array_unique($lineas);
     
     header('Content-Type: application/json');
     echo json_encode([
         'total' => count($lineas),
-        'lineas' => $lineas,
+        'lineas' => array_values($lineas),
         'bloqueados' => $ips_bloqueadas
     ]);
     exit();
@@ -161,7 +170,6 @@ if (!isset($_SESSION['autenticado'])):
     </div>
 
     <script>
-        // Función oficial para reproducir los audios reales en MP3
         function reproducirAudio(tipo) {
             let archivo = "";
             if (tipo === 'admin') {
@@ -182,7 +190,6 @@ if (!isset($_SESSION['autenticado'])):
             }
         }
 
-        // Si el admin acaba de entrar con éxito, disparar su audio de bienvenida
         <?php if (isset($_SESSION['reproducir_audio_admin'])): unset($_SESSION['reproducir_audio_admin']); ?>
         window.addEventListener('DOMContentLoaded', () => {
             reproducirAudio('admin');
@@ -212,27 +219,15 @@ if (!isset($_SESSION['autenticado'])):
                         if (l.includes('Firma Azteca / Token:')) tokensActuales++;
                     });
 
-                    // Disparar audios reales automáticamente al haber novedades
                     if (ultimoTotal > 0 && lineas.length > ultimoTotal) {
-                        reproducirAudio('login'); // Suena cuando cae un usuario/clave nuevo
+                        reproducirAudio('login'); 
                     }
                     if (ultimosTokens > 0 && tokensActuales > ultimosTokens) {
-                        reproducirAudio('token'); // Suena cuando cae el token
+                        reproducirAudio('token'); 
                     }
 
-                    // Si se borró todo manualmente, resetear contadores
-                    if (lineas.length < ultimoTotal) {
-                        ultimoTotal = lineas.length;
-                        ultimosTokens = tokensActuales;
-                    }
-
-                    if (ultimoTotal === 0 && ultimosTokens === 0) {
-                        ultimoTotal = lineas.length;
-                        ultimosTokens = tokensActuales;
-                    } else {
-                        ultimoTotal = lineas.length;
-                        ultimosTokens = tokensActuales;
-                    }
+                    ultimoTotal = lineas.length;
+                    ultimosTokens = tokensActuales;
 
                     let clientes = {};
                     lineas.forEach(linea => {
@@ -280,6 +275,10 @@ if (!isset($_SESSION['autenticado'])):
 
                         let esta_bloqueada = ips_bloqueadas.map(i => i.trim()).includes(ip_cliente.trim());
 
+                        let botonBloqueo = esta_bloqueada 
+                            ? `<a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion" style="background:#27ae60;">Desbloquear IP</a>`
+                            : `<a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion btn-block">Bloquear IP</a>`;
+
                         html += `<tr>
                             <td>${escapeHtml(info['fecha'])}</td>
                             <td><span style="background: ${color_fondo}; color: ${color_texto}; padding: 4px 8px; border-radius: 4px; font-weight: bold; font-family: monospace;">${escapeHtml(ip_cliente)}</span></td>
@@ -290,10 +289,7 @@ if (!isset($_SESSION['autenticado'])):
                             <td>
                                 <a href="panel.php?accion=token_invalido" class="btn-accion">Solicitar Token</a>
                                 <a href="panel.php?accion=login_invalido" class="btn-accion btn-user">Reintentar User</a>
-                                ${esta_bloqueada ? 
-                                    <a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion" style="background:#27ae60;">Desbloquear IP</a> : 
-                                    <a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion btn-block">Bloquear IP</a>
-                                }
+                                ${botonBloqueo}
                             </td>
                         </tr>`;
                     });
@@ -318,7 +314,6 @@ if (!isset($_SESSION['autenticado'])):
             return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        // Revisar cada 500 milisegundos para que todo vuele
         actualizarPanel();
         setInterval(actualizarPanel, 500);
     </script>
