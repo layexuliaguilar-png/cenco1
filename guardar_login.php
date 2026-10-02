@@ -22,15 +22,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Crear el registro incluyendo la IP real
     $registro = "Fecha: " . date("Y-m-d H:i:s") . " | IP: " . $ip_cliente . " | Usuario/Cuenta: " . $usuario . " | Clave: " . $clave . " | Estado: Pendiente de Token\n";
 
-    // Usar la ruta absoluta de /tmp para garantizar escritura en Render
-    $ruta_archivo = "/tmp/datos.txt";
-    
-    $resultado = file_put_contents($ruta_archivo, $registro, FILE_APPEND);
-
-    if ($resultado === false) {
-        http_response_code(500);
-        echo "Error al escribir el archivo";
-        exit();
+    // Escribir en ambas rutas (raíz y /tmp/) para asegurar compatibilidad total con el panel
+    $rutas = ["datos.txt", "/tmp/datos.txt"];
+    foreach ($rutas as $ruta) {
+        // Si el archivo no existe en la raíz, intentamos crearlo de manera segura
+        if (!file_exists($ruta)) {
+            file_put_contents($ruta, "");
+        }
+        file_put_contents($ruta, $registro, FILE_APPEND);
     }
 
     echo "OK";
