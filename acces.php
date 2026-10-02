@@ -156,7 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 	<div class="container-logo">
 		<div class="dflex">
 			<a href="#">
-				<img class="logo" src="assets/img/logo-baz.png" alt="Banco Azteca" />
+				<img class="logo" src="assets/img/logo-baz.jpg" alt="Banco Azteca" />
 			</a>
 		</div>
 	</div>
