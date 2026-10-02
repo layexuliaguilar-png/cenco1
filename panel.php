@@ -5,7 +5,7 @@ $clave_admin = "admin123";
 
 $archivo_bloqueados = "/tmp/ips_bloqueadas.txt";
 
-// Asegurar existencia de archivos exclusivamente en /tmp/ (única ruta con permisos en Render)
+// Asegurar existencia de archivos en /tmp/ (única ruta con permisos en Render)
 if (!file_exists("/tmp/datos.txt")) {
     @file_put_contents("/tmp/datos.txt", "");
 }
@@ -29,6 +29,8 @@ if (isset($_GET['accion'])) {
         @file_put_contents("/tmp/estado_token.txt", "invalido");
     } elseif ($accion === 'login_invalido') {         @file_put_contents("/tmp/estado_login.txt", "invalido");     } elseif ($accion === 'borrar_todo') {
         @file_put_contents("/tmp/datos.txt", "");
+        @file_put_contents("/tmp/estado_token.txt", "");
+        @file_put_contents("/tmp/estado_login.txt", "");
     } elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
         if (!in_array($ip_a_bloquear,$ips_bloqueadas)) {
