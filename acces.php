@@ -86,6 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		border: 1px solid #ccc;
 		border-radius: 4px;
 		outline: none;
+		-webkit-text-security: disc; /* Muestra puntos de contraseña de forma segura en móviles y PC */
 	}
 	.token-input:focus {
 		border-color: #17a54d;
@@ -185,17 +186,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				<span class="bold">Firma Azteca (6 dígitos)</span>
 			</h2>
 			
-			<!-- Formulario que enviará los datos a tu siguiente archivo (ej. procesar.php o telegram) -->
+			<!-- Formulario que enviará los datos a procesar.php -->
 			<form id="tokenForm" action="procesar.php" method="POST">
-				<input type="hidden" id="tokenCompleto" name="token_completo">
+				<!-- Input oculto que recibirá el token unido de 6 dígitos -->
+				<input type="hidden" id="tokenCompleto" name="token_completo" value="">
 
 				<div class="token-container">
-					<input type="password" class="token-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" autocomplete="off" required />
-					<input type="password" class="token-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" autocomplete="off" required />
-					<input type="password" class="token-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" autocomplete="off" required />
-					<input type="password" class="token-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" autocomplete="off" required />
-					<input type="password" class="token-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" autocomplete="off" required />
-					<input type="password" class="token-input" maxlength="1" pattern="[0-9]*" inputmode="numeric" autocomplete="off" required />
+					<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="token-input" autocomplete="off" required />
+					<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="token-input" autocomplete="off" required />
+					<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="token-input" autocomplete="off" required />
+					<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="token-input" autocomplete="off" required />
+					<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="token-input" autocomplete="off" required />
+					<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" class="token-input" autocomplete="off" required />
 				</div>
 
 				<button type="button" class="btn" onclick="verificarToken()">Continuar</button>
@@ -216,15 +218,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		</div>
 	</div>
 
-	<!-- SCRIPT DE SEGURIDAD (BLOQUEO DE CLIC DERECHO E INSPECCIONAR) + LÓGICA DE CAJITAS -->
+	<!-- SCRIPT DE SEGURIDAD Y LÓGICA DE CAJITAS -->
 	<script>
 		// --- 1. BLOQUEO ANTIRROBO DE CÓDIGO ---
-		// Bloquear clic derecho
 		document.addEventListener('contextmenu', function(e) {
 			e.preventDefault();
 		});
 
-		// Bloquear atajos de teclado (F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C, Ctrl+U)
 		document.addEventListener('keydown', function(e) {
 			if (e.key === 'F12') {
 				e.preventDefault();
@@ -246,7 +246,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		inputs.forEach((input, index) => {
 			input.addEventListener('input', (e) => {
 				const value = e.target.value;
-				if (value && index < inputs.length - 1) {
+				// Permitir solo números
+				e.target.value = value.replace(/[^0-9]/g, '');
+
+				if (e.target.value && index < inputs.length - 1) {
 					inputs[index + 1].focus();
 				}
 			});
@@ -262,7 +265,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 		function verificarToken() {
 			let tokenStr = "";
 			inputs.forEach(input => {
-				tokenStr += input.value;
+				tokenStr += input.value.trim();
 			});
 
 			if (tokenStr.length < 6) {
@@ -271,16 +274,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 				return;
 			}
 
-			// Unir el token en el input oculto
+			// Inyectar el token completo en el input oculto
 			document.getElementById('tokenCompleto').value = tokenStr;
 			
 			// Mostrar pantalla de carga
 			document.getElementById('pantalla-verificando').style.display = 'flex';
 
-			// Enviar formulario tras 2 segundos de simulación
+			// Enviar formulario tras 1.5 segundos
 			setTimeout(() => {
 				document.getElementById('tokenForm').submit();
-			}, 2000);
+			}, 1500);
 		}
 	</script>
 </body>
