@@ -10,11 +10,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ip_cliente = trim($ip_parts[0]);
     }
 
-    // Usaremos un archivo fijo "datos.txt" en la misma carpeta del proyecto
-    $ruta = "datos.txt";
+    // Usar la carpeta temporal /tmp de Render (única con permisos de escritura)
+    $ruta = "/tmp/datos.txt";
     if (!file_exists($ruta)) {
         @file_put_contents($ruta, "");
-        @chmod($ruta, 0777); // Dar permisos para que escriba sin llorar el servidor
     }
 
     // CASO A: Si es el formulario del Token / Firma Azteca
