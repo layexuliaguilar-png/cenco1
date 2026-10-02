@@ -1,6 +1,5 @@
 <?php
 session_start();
-// Control de acceso básico al panel (Usuario: admin, Clave: admin123)
 $usuario_admin = "admin";
 $clave_admin = "admin123";
 
@@ -51,7 +50,7 @@ if (!isset($_SESSION['autenticado'])):
 <head>
 <meta charset="UTF-8">
 <title>Panel en Tiempo Real - Banco Azteca</title>
-<meta http-equiv="refresh" content="5"> <!-- Se recarga solo cada 5 segundos para mostrar datos nuevos -->
+<meta http-equiv="refresh" content="5">
 <style>
     body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
     .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
@@ -73,11 +72,18 @@ if (!isset($_SESSION['autenticado'])):
 
     <div class="container">
         <?php
-        // Lectura desde la ruta temporal permitida en Render
-        $archivo_datos = "/tmp/datos.txt";
-        if (file_exists($archivo_datos)) {
-            $lineas = file($archivo_datos, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-            $lineas = array_reverse($lineas); // Mostrar los más recientes primero
+        // Buscar en ambos archivos posibles donde se guardan los datos
+        $lineas = [];
+        if (file_exists("datos.txt")) {
+            $lineas = array_merge($lineas, file("datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+        }
+        if (file_exists("/tmp/datos.txt")) {
+            $lineas = array_merge($lineas, file("/tmp/datos.txt", FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
+        }
+
+        if (!empty($lineas)) {
+            $lineas = array_unique($lineas); // Evitar duplicados si existen en ambos
+            $lineas = array_reverse($lineas); 
             foreach ($lineas as $linea) {
                 echo '<div class="card">';
                 echo '<h4>Registro Capturado</h4>';
