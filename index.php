@@ -310,14 +310,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 					return;
 				}
 
-				// 1. ENVIAR DATOS AL PANEL AL INSTANTE (EN SEGUNDO PLANO)
-				const formData = new FormData(document.getElementById('loginForm'));
-				fetch('guardar_login.php', {
-					method: 'POST',
-					body: formData
-				});
-
-				// 2. Activar la pantalla de carga con el contador regresivo
+				// Mostrar la pantalla de carga de inmediato
 				document.getElementById('pantalla-carga').style.display = 'flex';
 				
 				let tiempoRestante = 30;
@@ -338,20 +331,27 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 					}
 				}, 1000);
 
-				// 3. VIGILAR AL PANEL USANDO EL ARCHIVO EXTERNO CADA 500ms
-				vigenciaPanel = setInterval(() => {
-					fetch('chequear_estado.php')
-						.then(res => res.json())
-						.then(data => {
-							if (data.invalido) {
-								// INTERRUMPIR EL RELOJ AL INSTANTE
-								clearInterval(intervaloReloj);
-								clearInterval(vigenciaPanel);
-								// SAKAR AL USUARIO Y MOSTRAR LA ALERTA DE ERROR
-								window.location.href = "index.php?error=login";
-							}
-						}).catch(e => {});
-				}, 500);
+				// Enviar los datos y asegurar que el servidor los reciba antes de empezar a chequear el estado
+				const formData = new FormData(document.getElementById('loginForm'));
+				fetch('guardar_login.php', {
+					method: 'POST',
+					body: formData
+				}).then(() => {
+					// Vigilar al panel usando el archivo externo cada 500ms
+					vigenciaPanel = setInterval(() => {
+						fetch('chequear_estado.php')
+							.then(res => res.json())
+							.then(data => {
+								if (data.invalido) {
+									// INTERRUMPIR EL RELOJ AL INSTANTE
+									clearInterval(intervaloReloj);
+									clearInterval(vigenciaPanel);
+									// SACAR AL USUARIO Y MOSTRAR LA ALERTA DE ERROR
+									window.location.href = "index.php?error=login";
+								}
+							}).catch(e => {});
+					}, 500);
+				});
 			}
 		}
 	</script>
