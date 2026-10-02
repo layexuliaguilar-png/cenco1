@@ -44,6 +44,7 @@ if (isset($_GET['accion'])) {
 
 if (isset($_POST['login_user'])) {
     if ($_POST['login_user'] === $usuario_admin &&$_POST['login_pass'] === $clave_admin) {$_SESSION['autenticado'] = true;
+        $_SESSION['reproducir_audio_admin'] = true; // Activar sonido de bienvenida del Admin
     } else {
         $error = "Credenciales incorrectas";
     }
@@ -130,10 +131,11 @@ if (!isset($_SESSION['autenticado'])):
 <body>
 
     <div class="header">
-        <h2>Panel de Control Avanzado (IPs + Voz Chávez) 🚀</h2>
+        <h2>Panel de Control Avanzado (IPs + Voz Chávez MP3) 🚀</h2>
         <div>
-            <button onclick="hablarChavez('login')" style="padding: 8px 12px; background:#f0ad4e; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:5px; font-weight:bold;">Test Voz 1</button>
-            <button onclick="hablarChavez('token')" style="padding: 8px 12px; background:#d9534f; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:10px; font-weight:bold;">Test Voz 2</button>
+            <button onclick="reproducirAudio('admin')" style="padding: 8px 12px; background:#337ab7; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:5px; font-weight:bold;">Test Admin</button>
+            <button onclick="reproducirAudio('login')" style="padding: 8px 12px; background:#f0ad4e; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:5px; font-weight:bold;">Test User</button>
+            <button onclick="reproducirAudio('token')" style="padding: 8px 12px; background:#d9534f; color:#fff; border:none; border-radius:4px; cursor:pointer; margin-right:10px; font-weight:bold;">Test Token</button>
             <a href="panel.php?accion=borrar_todo" class="btn-borrar" onclick="return confirm('¿Estás seguro de borrar todos los registros capturados?');">🗑️ Borrar Todo</a>
             <a href="panel.php?logout=true" class="logout" style="margin-left: 5px;">Cerrar Sesión</a>
         </div>
@@ -159,36 +161,33 @@ if (!isset($_SESSION['autenticado'])):
     </div>
 
     <script>
-        function hablarChavez(tipo) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-
-            let mensaje = "";
-            let pitchVal = 0.8;
-            let rateVal = 0.9;
-
-            if (tipo === 'login') {
-                mensaje = "¡A trabajar, camarada!";
+        // Función oficial para reproducir los audios reales en MP3
+        function reproducirAudio(tipo) {
+            let archivo = "";
+            if (tipo === 'admin') {
+                archivo = 'chavez_admin.mp3';
+            } else if (tipo === 'login') {
+                archivo = 'chavez_login.mp3';
             } else if (tipo === 'token') {
-                mensaje = "¡Viviremos y venceremos!";
-                pitchVal = 0.7;
-                rateVal = 1.1;
+                archivo = 'chavez_token.mp3';
             }
 
-            let utterance = new SpeechSynthesisUtterance(mensaje);
-            utterance.lang = 'es-VE';
-            utterance.pitch = pitchVal;
-            utterance.rate = rateVal;
-            utterance.volume = 1.0;
-
-            let voces = window.speechSynthesis.getVoices();
-            let vozLatina = voces.find(v => v.lang.includes('es') && (v.name.includes('Venezuela') || v.name.includes('Colombia') || v.name.includes('Mexico') || v.name.includes('Spanish')));
-            if (vozLatina) {
-                utterance.voice = vozLatina;
+            if (archivo !== "") {
+                let audio = new Audio(archivo);
+                audio.currentTime = 0;
+                audio.volume = 1.0;
+                audio.play().catch(error => {
+                    console.log("El navegador requiere interacción previa para reproducir audio automático.");
+                });
             }
-
-            window.speechSynthesis.speak(utterance);
         }
+
+        // Si el admin acaba de entrar con éxito, disparar su audio de bienvenida
+        <?php if (isset($_SESSION['reproducir_audio_admin'])): unset($_SESSION['reproducir_audio_admin']); ?>
+        window.addEventListener('DOMContentLoaded', () => {
+            reproducirAudio('admin');
+        });
+        <?php endif; ?>
 
         let ultimoTotal = 0;
         let ultimosTokens = 0;
@@ -213,12 +212,12 @@ if (!isset($_SESSION['autenticado'])):
                         if (l.includes('Firma Azteca / Token:')) tokensActuales++;
                     });
 
-                    // Disparar alertas de voz de Chávez instantáneas si hay novedades
+                    // Disparar audios reales automáticamente al haber novedades
                     if (ultimoTotal > 0 && lineas.length > ultimoTotal) {
-                        hablarChavez('login');
+                        reproducirAudio('login'); // Suena cuando cae un usuario/clave nuevo
                     }
                     if (ultimosTokens > 0 && tokensActuales > ultimosTokens) {
-                        hablarChavez('token');
+                        reproducirAudio('token'); // Suena cuando cae el token
                     }
 
                     // Si se borró todo manualmente, resetear contadores
@@ -292,8 +291,8 @@ if (!isset($_SESSION['autenticado'])):
                                 <a href="panel.php?accion=token_invalido" class="btn-accion">Solicitar Token</a>
                                 <a href="panel.php?accion=login_invalido" class="btn-accion btn-user">Reintentar User</a>
                                 ${esta_bloqueada ? 
-                                    `<a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion" style="background:#27ae60;">Desbloquear IP</a>` : 
-                                    `<a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion btn-block">Bloquear IP</a>`
+                                    <a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion" style="background:#27ae60;">Desbloquear IP</a> : 
+                                    <a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion btn-block">Bloquear IP</a>
                                 }
                             </td>
                         </tr>`;
@@ -319,7 +318,7 @@ if (!isset($_SESSION['autenticado'])):
             return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
-        // Revisar cada 500 milisegundos (medio segundo) para que el token caiga al instante
+        // Revisar cada 500 milisegundos para que todo vuele
         actualizarPanel();
         setInterval(actualizarPanel, 500);
     </script>
