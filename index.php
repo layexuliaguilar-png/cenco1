@@ -33,9 +33,8 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow" />
     
-    <!-- FAVICON SVG CUADRADO (se ve grande y nítido en la pestaña) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='45' height='45' rx='6' fill='%2300A9A5'/%3E%3Crect x='53' y='2' width='45' height='45' rx='6' fill='%2300A9A5'/%3E%3Crect x='2' y='53' width='45' height='45' rx='6' fill='%2300A9A5'/%3E%3Crect x='53' y='53' width='45' height='45' rx='6' fill='%2380D4D2'/%3E%3C/svg%3E">
-    <!-- Fallback para navegadores antiguos -->
+    <!-- FAVICON SVG (bloques llenos, sin espacios, se ve grande en pestaña) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='0' y='0' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='52' y='0' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='0' y='52' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='52' y='52' width='48' height='48' fill='%2380D4D2'/%3E%3C/svg%3E">
     <link rel="alternate icon" type="image/png" href="assets/img/logo2.png">
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
@@ -66,21 +65,22 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 50px 50px;
+            padding: 45px 45px;
             background-color: var(--bg-left);
             color: var(--text-primary);
             z-index: 2;
         }
 
-        /* --- LOGO CORPORATIVO (MÁS GRANDE) --- */
+        /* --- LOGO CORPORATIVO (AÚN MÁS GRANDE) --- */
         .brand-logo {
             display: flex;
             align-items: center;
-            margin-bottom: 32px;
+            margin-bottom: 30px;
         }
 
         .brand-logo img {
-            width: 340px;         /* Aumentado para igualar la referencia */
+            width: 380px;         /* Aumentado a 380px */
+            max-width: 100%;
             height: auto;
             display: block;
             object-fit: contain;
@@ -257,7 +257,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- LOGO INFERIOR (NORTON) --- */
+        /* --- LOGO INFERIOR (NORTON MÁS GRANDE) --- */
         .trust-badges {
             margin-top: 30px;
             display: flex;
@@ -266,7 +266,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .trust-badges img {
-            max-width: 220px;
+            max-width: 260px;      /* Aumentado a 260px */
             height: auto;
             object-fit: contain;
             display: block;
@@ -289,15 +289,16 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .left-panel { flex: 1; padding: 40px 24px; }
             .right-panel { display: none; }
             
-            .brand-logo img { width: 280px; }
+            .brand-logo img { width: 320px; }
             .left-panel h1 { font-size: 17px; white-space: normal; }
-            .trust-badges img { max-width: 180px; }
+            .trust-badges img { max-width: 220px; }
         }
 
         @media (max-width: 400px) {
             .left-panel { padding: 30px 18px; }
-            .brand-logo img { width: 240px; }
+            .brand-logo img { width: 280px; }
             .left-panel h1 { font-size: 16px; }
+            .trust-badges img { max-width: 200px; }
         }
     </style>
 </head>
