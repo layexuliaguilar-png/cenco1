@@ -2,7 +2,7 @@
 // Iniciamos sesión de forma segura
 session_start();
 
-// Cabeceras anti-caché (evita que al presionar "Atrás" se vean datos viejos)
+// Cabeceras anti-caché
 header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
 header('Pragma: no-cache');
 header('Expires: 0');
@@ -16,13 +16,11 @@ if (!isset($_SESSION['regenerado'])) {
 // --- VERIFICACIÓN DE ERRORES DE LOGIN ---
 $error_login = false;
 
-// Error desde sesión
 if (isset($_SESSION['error_login']) && $_SESSION['error_login'] === true) {
     $error_login = true;
     unset($_SESSION['error_login']);
 }
 
-// Error desde URL
 if (isset($_GET['error']) && $_GET['error'] === 'login') {
     $error_login = true;
 }
@@ -36,13 +34,15 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="robots" content="noindex, nofollow" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Paleta de colores extraída de la imagen promocional */
+        /* Paleta de colores basada en la imagen de referencia */
         :root {
-            --facebank-blue-dark: #0B1B2B; /* Azul muy oscuro del fondo */
-            --facebank-blue-light: #112240; /* Azul un poco más claro para el panel izquierdo */
-            --facebank-turquoise: #64FFDA; /* Turquesa brillante de la tarjeta */
-            --facebank-text: #E6F1FF;      /* Blanco azulado para textos */
-            --facebank-gray: #8892B0;      /* Gris para textos secundarios */
+            --bg-left: #ffffff;           /* Fondo blanco para el login */
+            --text-primary: #333333;      /* Texto oscuro principal */
+            --text-secondary: #666666;    /* Texto gris secundario */
+            --accent-teal: #00A9A5;       /* Color turquesa de los botones y enlaces */
+            --accent-teal-hover: #008f8b; /* Turquesa más oscuro para hover */
+            --input-border: #dddddd;      /* Borde de los inputs */
+            --bg-right: #0B1B2B;          /* Fondo azul oscuro del panel derecho */
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -50,19 +50,19 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         body {
             display: flex;
             min-height: 100vh;
-            background-color: var(--facebank-blue-dark);
-            color: var(--facebank-text);
+            background-color: var(--bg-left);
             overflow-x: hidden;
         }
 
-        /* --- PANEL IZQUIERDO (LOGIN) --- */
+        /* --- PANEL IZQUIERDO (LOGIN EN BLANCO) --- */
         .left-panel {
             flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
             padding: 60px 80px;
-            background-color: var(--facebank-blue-light);
+            background-color: var(--bg-left);
+            color: var(--text-primary);
             z-index: 2;
         }
 
@@ -70,26 +70,26 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 40px;
+            margin-bottom: 30px;
             font-size: 24px;
             font-weight: 700;
-            color: #fff;
+            color: var(--accent-teal);
         }
 
-        .brand-logo svg { width: 30px; height: 30px; fill: var(--facebank-turquoise); }
+        .brand-logo svg { width: 30px; height: 30px; fill: var(--accent-teal); }
 
-        .left-panel h1 { font-size: 28px; margin-bottom: 15px; font-weight: 600; }
+        .left-panel h1 { font-size: 26px; margin-bottom: 20px; font-weight: 500; color: var(--text-secondary); }
 
         .security-alert {
             display: flex;
             align-items: center;
             gap: 10px;
-            background: rgba(100, 255, 218, 0.1);
-            border-left: 4px solid var(--facebank-turquoise);
+            background: #E0F7FA;
+            border-left: 4px solid var(--accent-teal);
             padding: 12px 15px;
             border-radius: 4px;
             font-size: 13px;
-            color: var(--facebank-text);
+            color: #006064;
             margin-bottom: 30px;
         }
 
@@ -99,7 +99,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             gap: 8px;
             margin-bottom: 20px;
             font-size: 14px;
-            color: var(--facebank-gray);
+            color: var(--text-secondary);
         }
 
         .form-group { margin-bottom: 20px; position: relative; }
@@ -108,7 +108,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: var(--facebank-turquoise);
+            color: var(--accent-teal);
             margin-bottom: 5px;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -117,16 +117,16 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .form-group input {
             width: 100%;
             padding: 14px;
-            background: transparent;
-            border: 1px solid var(--facebank-gray);
+            background: #ffffff;
+            border: 1px solid var(--input-border);
             border-radius: 5px;
-            color: #fff;
+            color: var(--text-primary);
             font-size: 15px;
             outline: none;
             transition: border-color 0.3s;
         }
 
-        .form-group input:focus { border-color: var(--facebank-turquoise); }
+        .form-group input:focus { border-color: var(--accent-teal); }
 
         .form-links {
             display: flex;
@@ -136,7 +136,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .form-links a {
-            color: var(--facebank-turquoise);
+            color: var(--accent-teal);
             text-decoration: none;
             font-weight: 500;
         }
@@ -147,7 +147,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             right: 15px;
             top: 38px;
             cursor: pointer;
-            color: var(--facebank-gray);
+            color: var(--text-secondary);
             font-size: 12px;
         }
 
@@ -171,19 +171,21 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             transition: all 0.3s;
         }
 
-        .btn-secondary {
-            background: transparent;
-            border: 1px solid var(--facebank-gray);
-            color: var(--facebank-text);
-        }
-        .btn-secondary:hover { border-color: var(--facebank-turquoise); color: var(--facebank-turquoise); }
-
-        .btn-primary {
-            background: var(--facebank-turquoise);
+        /* Botón Regístrese (Turquesa) */
+        .btn-register {
+            background: var(--accent-teal);
             border: none;
-            color: var(--facebank-blue-dark);
+            color: #ffffff;
         }
-        .btn-primary:hover { background: #4cd1b0; }
+        .btn-register:hover { background: var(--accent-teal-hover); }
+
+        /* Botón Ingresar (Gris claro) */
+        .btn-login {
+            background: #f5f5f5;
+            border: 1px solid var(--input-border);
+            color: var(--text-primary);
+        }
+        .btn-login:hover { background: #e0e0e0; }
 
         .trust-badges {
             margin-top: 40px;
@@ -191,7 +193,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             align-items: center;
             gap: 10px;
             font-size: 12px;
-            color: var(--facebank-gray);
+            color: var(--text-secondary);
         }
 
         .social-links {
@@ -199,13 +201,13 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             gap: 15px;
             margin-top: 20px;
         }
-        .social-links a { color: var(--facebank-gray); transition: color 0.3s; }
-        .social-links a:hover { color: var(--facebank-turquoise); }
+        .social-links a { color: var(--text-secondary); transition: color 0.3s; }
+        .social-links a:hover { color: var(--accent-teal); }
 
-        /* --- PANEL DERECHO (PROMOCIÓN CON IMAGEN REAL) --- */
+        /* --- PANEL DERECHO (PROMOCIÓN CON IMAGEN AJUSTADA) --- */
         .right-panel {
             flex: 1.2;
-            background-color: var(--facebank-blue-dark);
+            background-color: var(--bg-right);
             display: flex;
             justify-content: center;
             align-items: center;
@@ -224,15 +226,17 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .promo-image-container img {
             width: 100%;
             height: 100%;
-            object-fit: cover; /* Asegura que la imagen cubra todo el panel sin deformarse */
+            /* CAMBIO CLAVE: contain en lugar de cover para que la imagen no se recorte */
+            object-fit: contain; 
             object-position: center;
         }
 
         /* --- RESPONSIVO --- */
         @media (max-width: 900px) {
             body { flex-direction: column; }
-            .left-panel, .right-panel { padding: 40px 20px; }
-            .right-panel { display: none; } /* Ocultar panel promocional en móviles para priorizar el login */
+            .left-panel { padding: 40px 20px; }
+            /* En móviles, ocultamos el panel derecho para que el login ocupe toda la pantalla */
+            .right-panel { display: none; } 
         }
     </style>
 </head>
@@ -282,10 +286,12 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
 
             <div class="buttons-container">
-                <button type="button" class="btn btn-secondary">
+                <!-- Botón Regístrese (Turquesa) -->
+                <button type="button" class="btn btn-register">
                     Regístrese <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
-                <button type="submit" class="btn btn-primary" id="btnIngresar">
+                <!-- Botón Ingresar (Gris) -->
+                <button type="submit" class="btn btn-login" id="btnIngresar">
                     Ingresar <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
             </div>
@@ -304,10 +310,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         </div>
     </div>
 
-    <!-- PANEL DERECHO (IMAGEN PROMOCIONAL REAL) -->
+    <!-- PANEL DERECHO (IMAGEN PROMOCIONAL) -->
     <div class="right-panel">
         <div class="promo-image-container">
-            <!-- Ruta corregida según tu repositorio en GitHub -->
+            <!-- Se usa contain para que la imagen se vea completa sin recortes -->
             <img src="assets/img/logo1.jpeg" alt="Nueva Visa Débito FACEBANK">
         </div>
     </div>
