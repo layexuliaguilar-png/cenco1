@@ -55,13 +55,13 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         /* --- PANEL IZQUIERDO (LOGIN) --- */
-        /* Se reduce el ancho a un 38% para igualar la referencia */
+        /* Se reduce el ancho a un 35% para igualar la referencia */
         .left-panel {
-            flex: 0 0 38%;
+            flex: 0 0 35%;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 50px 60px;
+            padding: 60px 70px;
             background-color: var(--bg-left);
             color: var(--text-primary);
             z-index: 2;
@@ -71,17 +71,17 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .brand-logo {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 40px;
-            font-size: 32px; /* Tamaño aumentado */
+            gap: 15px;
+            margin-bottom: 45px;
+            font-size: 38px; /* Tamaño mucho más grande */
             font-weight: 700;
             color: var(--accent-teal);
             letter-spacing: 1px;
         }
 
         .brand-logo svg { 
-            width: 40px; /* Tamaño del ícono aumentado */
-            height: 40px; 
+            width: 50px; /* Ícono más grande */
+            height: 50px; 
         }
 
         .left-panel h1 { font-size: 26px; margin-bottom: 20px; font-weight: 500; color: var(--text-secondary); }
@@ -194,7 +194,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .btn-login:hover { background: #e0e0e0; }
 
         .trust-badges {
-            margin-top: 40px;
+            margin-top: 45px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -210,31 +210,16 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .social-links a { color: var(--text-secondary); transition: color 0.3s; }
         .social-links a:hover { color: var(--accent-teal); }
 
-        /* --- PANEL DERECHO (PROMOCIÓN CON IMAGEN AJUSTADA) --- */
+        /* --- PANEL DERECHO (IMAGEN DE FONDO COMPLETA) --- */
         .right-panel {
-            flex: 1; /* Ocupa el espacio restante (62%) */
+            flex: 1; /* Ocupa el espacio restante (65%) */
             background-color: var(--bg-right);
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            /* CAMBIO CLAVE: Usamos la imagen como fondo para que cubra todo el panel */
+            background-image: url('assets/img/logo1.jpeg');
+            background-size: cover; /* Cubre todo el espacio sin deformar */
+            background-position: center;
+            background-repeat: no-repeat;
             position: relative;
-            overflow: hidden;
-        }
-
-        .promo-image-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .promo-image-container img {
-            width: 100%;
-            height: 100%;
-            /* contain para que la imagen se vea completa sin recortes */
-            object-fit: contain; 
-            object-position: center;
         }
 
         /* --- RESPONSIVO --- */
@@ -250,7 +235,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
-        <!-- Logo actualizado con diseño de bloques estilizado -->
+        <!-- Logo actualizado con diseño de bloques estilizado y más grande -->
         <div class="brand-logo">
             <svg viewBox="0 0 100 100" fill="currentColor">
                 <!-- Bloque superior izquierdo -->
@@ -259,7 +244,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 <path d="M55 10 H90 V45 H55 Z" />
                 <!-- Bloque inferior izquierdo -->
                 <path d="M10 55 H45 V90 H10 Z" />
-                <!-- Bloque inferior derecho con opacidad para simular el diseño -->
+                <!-- Bloque inferior derecho con opacidad -->
                 <path d="M55 55 H90 V90 H55 Z" opacity="0.6"/>
             </svg>
             FACEBANK
@@ -326,11 +311,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         </div>
     </div>
 
-    <!-- PANEL DERECHO (IMAGEN PROMOCIONAL) -->
+    <!-- PANEL DERECHO (IMAGEN DE FONDO COMPLETA) -->
     <div class="right-panel">
-        <div class="promo-image-container">
-            <img src="assets/img/logo1.jpeg" alt="Nueva Visa Débito FACEBANK">
-        </div>
+        <!-- Ya no se usa un <img> aquí, la imagen está como fondo en el CSS -->
     </div>
 
     <script>
