@@ -114,7 +114,6 @@ if (!isset($_SESSION['autenticado'])):
         overflow: hidden;
     }
     
-    /* Overlay MUY ligero para que el dragón se vea */
     body::before {
         content: '';
         position: absolute;
@@ -141,9 +140,7 @@ if (!isset($_SESSION['autenticado'])):
         width: 400px;
         text-align: center;
         border: 1px solid rgba(255, 0, 51, 0.7);
-        box-shadow: 
-            0 0 40px rgba(255, 0, 51, 0.6),
-            inset 0 0 40px rgba(255, 0, 51, 0.1);
+        box-shadow: 0 0 40px rgba(255, 0, 51, 0.6), inset 0 0 40px rgba(255, 0, 51, 0.1);
         backdrop-filter: blur(6px);
         clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px));
     }
@@ -283,7 +280,6 @@ if (!isset($_SESSION['autenticado'])):
         color: var(--text-primary);
     }
     
-    /* Overlay MUY ligero — el dragón se ve claramente */
     body::before {
         content: '';
         position: fixed;
@@ -308,7 +304,6 @@ if (!isset($_SESSION['autenticado'])):
         z-index: 1;
     }
     
-    /* --- HEADER --- */
     .header { 
         position: relative;
         z-index: 2;
@@ -336,7 +331,6 @@ if (!isset($_SESSION['autenticado'])):
         text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
     }
     
-    /* --- PANEL DE IPs (PEQUEÑO) --- */
     .ips-panel {
         position: relative;
         z-index: 2;
@@ -371,7 +365,7 @@ if (!isset($_SESSION['autenticado'])):
     
     .ips-body { 
         padding: 6px 10px;
-        max-height: 90px;
+        max-height: 120px;
         overflow-y: auto;
         font-size: 11px;
     }
@@ -380,36 +374,31 @@ if (!isset($_SESSION['autenticado'])):
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 4px 8px;
-        border-bottom: 1px solid rgba(255, 0, 51, 0.15);
+        padding: 6px 8px;
+        margin: 4px 0;
+        border-radius: 2px;
         font-size: 11px;
         transition: all 0.2s;
     }
     
-    .ip-row:hover { background: rgba(255, 0, 51, 0.08); border-left: 2px solid var(--neon-red); }
-    .ip-row:last-child { border-bottom: none; }
+    .ip-row:hover { transform: translateX(2px); }
     
     .ip-address {
         font-family: 'Share Tech Mono', monospace;
         font-weight: 700;
-        color: var(--neon-red);
-        padding: 2px 7px;
+        padding: 3px 9px;
         border-radius: 2px;
-        background: rgba(255, 0, 51, 0.1);
-        border: 1px solid rgba(255, 0, 51, 0.3);
-        text-shadow: 0 0 6px rgba(255, 0, 51, 0.6);
-        font-size: 10px;
+        font-size: 11px;
+        letter-spacing: 0.5px;
     }
     
     .ip-count {
-        background: var(--neon-red);
         color: #fff;
         padding: 2px 8px;
         border-radius: 10px;
         font-size: 9px;
         font-weight: 700;
         font-family: 'Orbitron', sans-serif;
-        box-shadow: 0 0 10px rgba(255, 0, 51, 0.8);
     }
     
     .ip-bloqueada {
@@ -432,7 +421,6 @@ if (!isset($_SESSION['autenticado'])):
     
     .empty-state { text-align: center; color: var(--text-dim); padding: 8px; font-size: 10px; letter-spacing: 2px; }
     
-    /* --- TABLA --- */
     .table-container { 
         position: relative;
         z-index: 2;
@@ -589,7 +577,6 @@ if (!isset($_SESSION['autenticado'])):
         </div>
     </div>
 
-    <!-- ✅ SIN stat cards - solo el panel pequeño de IPs -->
     <div class="ips-panel">
         <div class="ips-header">
             <h3>⬢ IPs CONECTADAS</h3>
@@ -636,6 +623,35 @@ if (!isset($_SESSION['autenticado'])):
         <?php if (isset($_SESSION['reproducir_audio_admin'])): unset($_SESSION['reproducir_audio_admin']); ?>
         window.addEventListener('DOMContentLoaded', () => { reproducirAudio('admin'); });
         <?php endif; ?>
+
+        // ============================================
+        // COLOR ÚNICO POR IP — Algoritmo GOLDEN RATIO
+        // Distribuye los matices (hues) uniformemente
+        // ============================================
+        function colorForIP(ip) {
+            // Suma ponderada de los caracteres (checksum)
+            let sum = 0;
+            for (let i = 0; i < ip.length; i++) {
+                sum += ip.charCodeAt(i) * (i + 1);
+            }
+            // GOLDEN RATIO: 137.508° es el ángulo áureo en el círculo cromático.
+            // Multiplicar por este valor y tomar módulo 360 distribuye los matices
+            // de forma óptima — IPs cercanas tendrán colores muy distintos.
+            let hue = Math.round((sum * 137.508) % 360);
+            
+            return {
+                // Fondo: transparente pero visible sobre el dragón rojo
+                bg:      `hsla(${hue}, 90%, 55%, 0.22)`,
+                // Fondo al hacer hover
+                bgHover: `hsla(${hue}, 90%, 55%, 0.40)`,
+                // Borde: claramente visible
+                border:  `hsla(${hue}, 95%, 65%, 0.85)`,
+                // Texto: claro y vivo
+                text:    `hsl(${hue}, 100%, 80%)`,
+                // Resplandor del texto
+                glow:    `hsla(${hue}, 95%, 65%, 0.75)`
+            };
+        }
 
         let ultimoTotal = 0;
         let ultimosTokens = 0;
@@ -706,20 +722,26 @@ if (!isset($_SESSION['autenticado'])):
                     bloqueada: ips_bloqueadas.map(i => i.trim()).includes(ip.trim())
                 })).sort((a, b) => b.count - a.count);
 
+                // ============================================
+                // LISTA DE IPs CON COLORES ÚNICOS
+                // ============================================
                 let ipsHtml = '';
                 if (ipsArray.length === 0) {
                     ipsHtml = '<div class="empty-state">// ESPERANDO CONEXIONES //</div>';
                 } else {
                     ipsArray.forEach(item => {
+                        let c = colorForIP(item.ip);
                         let bloqueoTag = item.bloqueada ? '<span class="ip-bloqueada">⛔</span>' : '';
                         ipsHtml += `
-                            <div class="ip-row">
+                            <div class="ip-row" style="background: ${c.bg}; border: 1px solid ${c.border}; box-shadow: 0 0 12px ${c.glow};" 
+                                 onmouseover="this.style.background='${c.bgHover}'" 
+                                 onmouseout="this.style.background='${c.bg}'">
                                 <div>
-                                    <span class="ip-address">${escapeHtml(item.ip)}</span>
+                                    <span class="ip-address" style="background: ${c.bg}; color: ${c.text}; border: 1px solid ${c.border}; text-shadow: 0 0 8px ${c.glow};">${escapeHtml(item.ip)}</span>
                                     ${bloqueoTag}
                                 </div>
                                 <div>
-                                    <span class="ip-count">${item.count}</span>
+                                    <span class="ip-count" style="background: ${c.border}; box-shadow: 0 0 10px ${c.glow};">${item.count}</span>
                                 </div>
                             </div>
                         `;
@@ -727,21 +749,24 @@ if (!isset($_SESSION['autenticado'])):
                 }
                 document.getElementById('ips-lista').innerHTML = ipsHtml;
 
+                // ============================================
+                // TABLA CON IPs COLOREADAS
+                // ============================================
                 let html = '';
                 Object.keys(clientes).reverse().forEach(usr => {
                     let info = clientes[usr];
                     let ip_cliente = info.ip;
+                    let c = colorForIP(ip_cliente);
                     
-                    let hex = hashColor(ip_cliente);
                     let esta_bloqueada = ips_bloqueadas.map(i => i.trim()).includes(ip_cliente.trim());
                     let botonBloqueo = esta_bloqueada 
                         ? `<a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion" style="background:#00aa44; border-color:#00ff88;">UNBLOCK</a>`
                         : `<a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion btn-block">BLOCK IP</a>`;
 
-                    html += `<tr>
+                    html += `<tr style="border-left: 3px solid ${c.border};">
                         <td style="font-family: 'Share Tech Mono', monospace; color: var(--text-secondary);">${escapeHtml(info.fecha)}</td>
-                        <td><span style="background: rgba(255, 0, 51, 0.15); color: var(--neon-red); padding:4px 10px; border-radius:2px; font-weight:bold; font-family: 'Share Tech Mono', monospace; border: 1px solid rgba(255, 0, 51, 0.4); text-shadow: 0 0 6px rgba(255, 0, 51, 0.7);">${escapeHtml(ip_cliente)}</span></td>
-                        <td style="color: #ffcccc; font-weight: bold;">${escapeHtml(info.usuario)}</td>
+                        <td><span style="background: ${c.bg}; color: ${c.text}; padding:4px 10px; border-radius:2px; font-weight:bold; font-family: 'Share Tech Mono', monospace; border: 1px solid ${c.border}; text-shadow: 0 0 8px ${c.glow}; box-shadow: 0 0 10px ${c.glow};">${escapeHtml(ip_cliente)}</span></td>
+                        <td style="color: ${c.text}; font-weight: bold; text-shadow: 0 0 6px ${c.glow};">${escapeHtml(info.usuario)}</td>
                         <td style="color: var(--text-secondary); font-family: 'Share Tech Mono', monospace;">${escapeHtml(info.clave)}</td>
                         <td><span style="font-family: 'Share Tech Mono', monospace; font-size: 15px; color: var(--neon-red); font-weight: bold; text-shadow: 0 0 10px rgba(255, 0, 51, 0.8); letter-spacing: 2px;">${escapeHtml(info.token)}</span></td>
                         <td>${info.token === 'Pendiente' ? '<span class="badge-pend">⏳ PENDING</span>' : '<span class="badge-ok">✓ CAPTURED</span>'}</td>
@@ -756,17 +781,6 @@ if (!isset($_SESSION['autenticado'])):
                 tbody.innerHTML = html;
             })
             .catch(err => console.log("Error de sincronización", err));
-        }
-
-        function hashColor(str) {
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = ((hash << 5) - hash) + str.charCodeAt(i);
-                hash |= 0;
-            }
-            let hex = Math.abs(hash).toString(16);
-            while(hex.length < 6) hex += '0';
-            return hex.substring(0, 6);
         }
 
         function escapeHtml(text) {
