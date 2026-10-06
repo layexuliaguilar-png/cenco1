@@ -2,7 +2,7 @@
 session_start();
 
 $usuario_admin = getenv('ADMIN_USER') ?: "admi";
-$clave_admin   = getenv('ADMIN_PASS') ?: "supremolider";
+$clave_admin   = getenv('ADMIN_PASS') ?: "lidersupremo";
 
 $timeout = 7200;
 if (isset($_SESSION['autenticado']) && isset($_SESSION['ultimo_acceso'])) {
@@ -114,12 +114,12 @@ if (!isset($_SESSION['autenticado'])):
         overflow: hidden;
     }
     
-    /* Overlay MUY ligero para que la imagen se vea */
+    /* Overlay MUY ligero para que el dragón se vea */
     body::before {
         content: '';
         position: absolute;
         inset: 0;
-        background: radial-gradient(circle at 50% 50%, rgba(255, 0, 51, 0.15), rgba(5, 0, 0, 0.55) 70%);
+        background: rgba(5, 0, 0, 0.35);
         z-index: 1;
     }
     
@@ -127,7 +127,7 @@ if (!isset($_SESSION['autenticado'])):
         content: '';
         position: absolute;
         inset: 0;
-        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 51, 0.04) 2px, rgba(255, 0, 51, 0.04) 4px);
+        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 51, 0.05) 2px, rgba(255, 0, 51, 0.05) 4px);
         z-index: 2;
         pointer-events: none;
     }
@@ -135,7 +135,7 @@ if (!isset($_SESSION['autenticado'])):
     .login-box {
         position: relative;
         z-index: 10;
-        background: rgba(10, 0, 5, 0.85);
+        background: rgba(10, 0, 5, 0.75);
         padding: 50px 40px;
         border-radius: 4px;
         width: 400px;
@@ -259,10 +259,8 @@ if (!isset($_SESSION['autenticado'])):
 <style>
     :root {
         --neon-red: #ff0033;
-        --neon-red-bright: #ff1a4d;
         --neon-red-dark: #cc0022;
-        --dark-1: #050000;
-        --panel-bg: rgba(15, 0, 5, 0.75);
+        --panel-bg: rgba(15, 0, 5, 0.65);
         --panel-border: rgba(255, 0, 51, 0.5);
         --text-primary: #ffcccc;
         --text-secondary: #ff6666;
@@ -275,7 +273,7 @@ if (!isset($_SESSION['autenticado'])):
         margin: 0;
         padding: 20px;
         min-height: 100vh;
-        background-color: var(--dark-1);
+        background-color: #050000;
         background-image: url('assets/img/dragon.jpeg');
         background-size: cover;
         background-position: center;
@@ -285,15 +283,12 @@ if (!isset($_SESSION['autenticado'])):
         color: var(--text-primary);
     }
     
-    /* Overlay MUY ligero — deja ver el dragón */
+    /* Overlay MUY ligero — el dragón se ve claramente */
     body::before {
         content: '';
         position: fixed;
         inset: 0;
-        background: 
-            radial-gradient(circle at 20% 20%, rgba(255, 0, 51, 0.15), transparent 50%),
-            radial-gradient(circle at 80% 80%, rgba(255, 0, 51, 0.12), transparent 50%),
-            linear-gradient(135deg, rgba(5, 0, 0, 0.55), rgba(26, 0, 10, 0.55));
+        background: rgba(5, 0, 0, 0.35);
         pointer-events: none;
         z-index: 0;
     }
@@ -341,7 +336,7 @@ if (!isset($_SESSION['autenticado'])):
         text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
     }
     
-    /* --- PANEL DE IPs (MUCHO MÁS PEQUEÑO) --- */
+    /* --- PANEL DE IPs (PEQUEÑO) --- */
     .ips-panel {
         position: relative;
         z-index: 2;
@@ -352,7 +347,7 @@ if (!isset($_SESSION['autenticado'])):
         box-shadow: 0 0 20px rgba(255, 0, 51, 0.35);
         overflow: hidden;
         backdrop-filter: blur(6px);
-        max-width: 480px;   /* Ancho reducido — ya no ocupa todo */
+        max-width: 480px;
     }
     
     .ips-header {
@@ -376,7 +371,7 @@ if (!isset($_SESSION['autenticado'])):
     
     .ips-body { 
         padding: 6px 10px;
-        max-height: 90px;    /* Antes 250px — ahora mucho más pequeño */
+        max-height: 90px;
         overflow-y: auto;
         font-size: 11px;
     }
@@ -594,7 +589,7 @@ if (!isset($_SESSION['autenticado'])):
         </div>
     </div>
 
-    <!-- PANEL DE IPs — AHORA MUCHO MÁS PEQUEÑO (sin las stat cards) -->
+    <!-- ✅ SIN stat cards - solo el panel pequeño de IPs -->
     <div class="ips-panel">
         <div class="ips-header">
             <h3>⬢ IPs CONECTADAS</h3>
