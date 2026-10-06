@@ -32,7 +32,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <title>FACEBANK - Online Banking</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow" />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         /* Paleta de colores basada en la imagen de referencia */
         :root {
@@ -55,7 +55,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         /* --- PANEL IZQUIERDO (LOGIN) --- */
-        /* Se reduce el ancho a un 35% para igualar la referencia */
         .left-panel {
             flex: 0 0 35%;
             display: flex;
@@ -67,24 +66,31 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             z-index: 2;
         }
 
-        /* --- LOGO CORREGIDO (Más grande y con diseño de bloques) --- */
+        /* --- LOGO CORREGIDO (Más grande, grueso y robusto) --- */
         .brand-logo {
             display: flex;
             align-items: center;
-            gap: 15px;
-            margin-bottom: 45px;
-            font-size: 38px; /* Tamaño mucho más grande */
-            font-weight: 700;
+            gap: 12px;
+            margin-bottom: 40px;
+            font-size: 42px; /* Tamaño mucho más grande */
+            font-weight: 800; /* Más grueso */
             color: var(--accent-teal);
-            letter-spacing: 1px;
+            letter-spacing: -1px;
         }
 
         .brand-logo svg { 
-            width: 50px; /* Ícono más grande */
-            height: 50px; 
+            width: 55px; /* Ícono más grande */
+            height: 55px; 
         }
 
-        .left-panel h1 { font-size: 26px; margin-bottom: 20px; font-weight: 500; color: var(--text-secondary); }
+        /* --- TIPOGRAFÍA CORREGIDA (Más fina y elegante) --- */
+        .left-panel h1 { 
+            font-size: 28px; 
+            margin-bottom: 20px; 
+            font-weight: 300; /* Letra más delgada */
+            color: var(--text-secondary); 
+            letter-spacing: 0.5px;
+        }
 
         .security-alert {
             display: flex;
@@ -134,20 +140,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
         .form-group input:focus { border-color: var(--accent-teal); }
 
-        .form-links {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            margin-bottom: 25px;
-        }
-
-        .form-links a {
-            color: var(--accent-teal);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .form-links a:hover { text-decoration: underline; }
-
         .toggle-password {
             position: absolute;
             right: 15px;
@@ -194,7 +186,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .btn-login:hover { background: #e0e0e0; }
 
         .trust-badges {
-            margin-top: 45px;
+            margin-top: 40px;
             display: flex;
             align-items: center;
             gap: 10px;
@@ -212,11 +204,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
         /* --- PANEL DERECHO (IMAGEN DE FONDO COMPLETA) --- */
         .right-panel {
-            flex: 1; /* Ocupa el espacio restante (65%) */
+            flex: 1;
             background-color: var(--bg-right);
-            /* CAMBIO CLAVE: Usamos la imagen como fondo para que cubra todo el panel */
             background-image: url('assets/img/logo1.jpeg');
-            background-size: cover; /* Cubre todo el espacio sin deformar */
+            background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             position: relative;
@@ -226,7 +217,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         @media (max-width: 900px) {
             body { flex-direction: column; }
             .left-panel { flex: 1; padding: 40px 20px; }
-            /* En móviles, ocultamos el panel derecho para que el login ocupe toda la pantalla */
             .right-panel { display: none; } 
         }
     </style>
@@ -235,17 +225,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
-        <!-- Logo actualizado con diseño de bloques estilizado y más grande -->
+        <!-- Logo actualizado con diseño de bloques sólidos y más grande -->
         <div class="brand-logo">
             <svg viewBox="0 0 100 100" fill="currentColor">
-                <!-- Bloque superior izquierdo -->
-                <path d="M10 10 H45 V45 H10 Z" />
-                <!-- Bloque superior derecho -->
-                <path d="M55 10 H90 V45 H55 Z" />
-                <!-- Bloque inferior izquierdo -->
-                <path d="M10 55 H45 V90 H10 Z" />
-                <!-- Bloque inferior derecho con opacidad -->
-                <path d="M55 55 H90 V90 H55 Z" opacity="0.6"/>
+                <!-- Bloques sólidos estilo FACEBANK -->
+                <rect x="5" y="5" width="40" height="40" rx="4" />
+                <rect x="55" y="5" width="40" height="40" rx="4" />
+                <rect x="5" y="55" width="40" height="40" rx="4" />
+                <rect x="55" y="55" width="40" height="40" rx="4" fill-opacity="0.3" />
             </svg>
             FACEBANK
         </div>
@@ -269,21 +256,17 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 <label for="tecladoVirtual">Teclado Virtual</label>
             </div>
 
+            <!-- CAMPO USUARIO (Sin enlace "No lo recuerdo") -->
             <div class="form-group">
                 <label for="usuario">USUARIO</label>
                 <input type="text" id="usuario" name="usuario" autocomplete="off" required>
-                <div class="form-links" style="margin-top: 5px; margin-bottom: 0;">
-                    <a href="#">No lo recuerdo</a>
-                </div>
             </div>
 
+            <!-- CAMPO CONTRASEÑA (Sin enlace "No lo recuerdo") -->
             <div class="form-group">
                 <label for="contrasena">CONTRASEÑA</label>
                 <input type="password" id="contrasena" name="contrasena" autocomplete="off" required>
                 <span class="toggle-password" onclick="togglePassword()">Mostrar contraseña</span>
-                <div class="form-links" style="margin-top: 5px; margin-bottom: 0;">
-                    <a href="#">No lo recuerdo</a>
-                </div>
             </div>
 
             <div class="buttons-container">
@@ -313,7 +296,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
     <!-- PANEL DERECHO (IMAGEN DE FONDO COMPLETA) -->
     <div class="right-panel">
-        <!-- Ya no se usa un <img> aquí, la imagen está como fondo en el CSS -->
+        <!-- La imagen está como fondo CSS -->
     </div>
 
     <script>
