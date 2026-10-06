@@ -33,8 +33,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow" />
     
-    <!-- FAVICON -->
-    <link rel="icon" type="image/png" href="assets/img/logo2.png">
+    <!-- FAVICON SVG CUADRADO (se ve grande y nítido en la pestaña) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='2' y='2' width='45' height='45' rx='6' fill='%2300A9A5'/%3E%3Crect x='53' y='2' width='45' height='45' rx='6' fill='%2300A9A5'/%3E%3Crect x='2' y='53' width='45' height='45' rx='6' fill='%2300A9A5'/%3E%3Crect x='53' y='53' width='45' height='45' rx='6' fill='%2380D4D2'/%3E%3C/svg%3E">
+    <!-- Fallback para navegadores antiguos -->
+    <link rel="alternate icon" type="image/png" href="assets/img/logo2.png">
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -70,15 +72,15 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             z-index: 2;
         }
 
-        /* --- LOGO CORPORATIVO (IMAGEN MÁS GRANDE) --- */
+        /* --- LOGO CORPORATIVO (MÁS GRANDE) --- */
         .brand-logo {
             display: flex;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 32px;
         }
 
         .brand-logo img {
-            width: 280px;         /* Aumentado de 200px a 280px */
+            width: 340px;         /* Aumentado para igualar la referencia */
             height: auto;
             display: block;
             object-fit: contain;
@@ -255,7 +257,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- LOGO INFERIOR (IMAGEN MÁS GRANDE) --- */
+        /* --- LOGO INFERIOR (NORTON) --- */
         .trust-badges {
             margin-top: 30px;
             display: flex;
@@ -264,7 +266,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .trust-badges img {
-            max-width: 220px;      /* Aumentado de 140px a 220px */
+            max-width: 220px;
             height: auto;
             object-fit: contain;
             display: block;
@@ -287,14 +289,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .left-panel { flex: 1; padding: 40px 24px; }
             .right-panel { display: none; }
             
-            .brand-logo img { width: 240px; }
+            .brand-logo img { width: 280px; }
             .left-panel h1 { font-size: 17px; white-space: normal; }
             .trust-badges img { max-width: 180px; }
         }
 
         @media (max-width: 400px) {
             .left-panel { padding: 30px 18px; }
-            .brand-logo img { width: 200px; }
+            .brand-logo img { width: 240px; }
             .left-panel h1 { font-size: 16px; }
         }
     </style>
@@ -304,7 +306,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
         
-        <!-- LOGO SUPERIOR (IMAGEN logo2.png) -->
+        <!-- LOGO SUPERIOR -->
         <div class="brand-logo">
             <img src="assets/img/logo2.png" alt="FACEBANK">
         </div>
@@ -374,17 +376,16 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
         </form>
 
-        <!-- LOGO INFERIOR (IMAGEN logoinferior.jpeg) -->
+        <!-- LOGO INFERIOR (NORTON) -->
         <div class="trust-badges">
             <img src="assets/img/logoinferior.jpeg" alt="Norton Secured - powered by VeriSign">
         </div>
     </div>
 
-    <!-- PANEL DERECHO (IMAGEN DE FONDO COMPLETA) -->
+    <!-- PANEL DERECHO -->
     <div class="right-panel"></div>
 
     <script>
-        // Función para mostrar/ocultar la contraseña
         function togglePassword() {
             const inputPass = document.getElementById('contrasena');
             const toggleText = document.getElementById('toggleText');
@@ -398,7 +399,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             }
         }
 
-        // Manejo del envío del formulario
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
