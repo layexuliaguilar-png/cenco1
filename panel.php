@@ -101,10 +101,11 @@ if (!isset($_SESSION['autenticado'])):
     
     body { 
         background-color: #050000;
-        background-image: url('dragon.jpeg');
+        background-image: url('assets/img/dragon.jpeg');
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
+        background-repeat: no-repeat;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -113,13 +114,12 @@ if (!isset($_SESSION['autenticado'])):
         overflow: hidden;
     }
     
+    /* Overlay MUY ligero para que la imagen se vea */
     body::before {
         content: '';
         position: absolute;
         inset: 0;
-        background: 
-            radial-gradient(circle at 50% 50%, rgba(255, 0, 51, 0.18), transparent 60%),
-            linear-gradient(135deg, rgba(5, 0, 0, 0.94), rgba(26, 0, 10, 0.92));
+        background: radial-gradient(circle at 50% 50%, rgba(255, 0, 51, 0.15), rgba(5, 0, 0, 0.55) 70%);
         z-index: 1;
     }
     
@@ -127,7 +127,7 @@ if (!isset($_SESSION['autenticado'])):
         content: '';
         position: absolute;
         inset: 0;
-        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 51, 0.05) 2px, rgba(255, 0, 51, 0.05) 4px);
+        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 51, 0.04) 2px, rgba(255, 0, 51, 0.04) 4px);
         z-index: 2;
         pointer-events: none;
     }
@@ -135,15 +135,16 @@ if (!isset($_SESSION['autenticado'])):
     .login-box {
         position: relative;
         z-index: 10;
-        background: rgba(10, 0, 5, 0.9);
+        background: rgba(10, 0, 5, 0.85);
         padding: 50px 40px;
         border-radius: 4px;
         width: 400px;
         text-align: center;
-        border: 1px solid rgba(255, 0, 51, 0.6);
+        border: 1px solid rgba(255, 0, 51, 0.7);
         box-shadow: 
-            0 0 30px rgba(255, 0, 51, 0.5),
-            inset 0 0 40px rgba(255, 0, 51, 0.08);
+            0 0 40px rgba(255, 0, 51, 0.6),
+            inset 0 0 40px rgba(255, 0, 51, 0.1);
+        backdrop-filter: blur(6px);
         clip-path: polygon(0 15px, 15px 0, calc(100% - 15px) 0, 100% 15px, 100% calc(100% - 15px), calc(100% - 15px) 100%, 15px 100%, 0 calc(100% - 15px));
     }
     
@@ -178,7 +179,7 @@ if (!isset($_SESSION['autenticado'])):
         padding: 15px;
         margin: 12px 0;
         background: rgba(255, 0, 51, 0.05);
-        border: 1px solid rgba(255, 0, 51, 0.4);
+        border: 1px solid rgba(255, 0, 51, 0.5);
         border-radius: 2px;
         color: #ffcccc;
         font-size: 14px;
@@ -192,7 +193,7 @@ if (!isset($_SESSION['autenticado'])):
     
     .login-box input:focus {
         border-color: #ff0033;
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.6), inset 0 0 20px rgba(255, 0, 51, 0.1);
+        box-shadow: 0 0 20px rgba(255, 0, 51, 0.7), inset 0 0 20px rgba(255, 0, 51, 0.15);
         background: rgba(255, 0, 51, 0.1);
     }
     
@@ -210,13 +211,13 @@ if (!isset($_SESSION['autenticado'])):
         font-size: 14px;
         letter-spacing: 4px;
         transition: all 0.3s;
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.7);
+        box-shadow: 0 0 20px rgba(255, 0, 51, 0.8);
         clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
     }
     
     .login-box button:hover { 
         background: linear-gradient(135deg, #ff1a4d, #ff0033);
-        box-shadow: 0 0 35px rgba(255, 0, 51, 1);
+        box-shadow: 0 0 40px rgba(255, 0, 51, 1);
         transform: translateY(-2px);
     }
     
@@ -261,10 +262,8 @@ if (!isset($_SESSION['autenticado'])):
         --neon-red-bright: #ff1a4d;
         --neon-red-dark: #cc0022;
         --dark-1: #050000;
-        --dark-2: #0f0005;
-        --dark-3: #1a000a;
-        --panel-bg: rgba(15, 0, 5, 0.88);
-        --panel-border: rgba(255, 0, 51, 0.4);
+        --panel-bg: rgba(15, 0, 5, 0.75);
+        --panel-border: rgba(255, 0, 51, 0.5);
         --text-primary: #ffcccc;
         --text-secondary: #ff6666;
         --text-dim: #aa4444;
@@ -277,7 +276,7 @@ if (!isset($_SESSION['autenticado'])):
         padding: 20px;
         min-height: 100vh;
         background-color: var(--dark-1);
-        background-image: url('dragon.jpeg');
+        background-image: url('assets/img/dragon.jpeg');
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
@@ -286,14 +285,15 @@ if (!isset($_SESSION['autenticado'])):
         color: var(--text-primary);
     }
     
+    /* Overlay MUY ligero — deja ver el dragón */
     body::before {
         content: '';
         position: fixed;
         inset: 0;
         background: 
-            radial-gradient(circle at 15% 15%, rgba(255, 0, 51, 0.18), transparent 45%),
-            radial-gradient(circle at 85% 85%, rgba(255, 0, 51, 0.15), transparent 45%),
-            linear-gradient(135deg, rgba(5, 0, 0, 0.93), rgba(26, 0, 10, 0.9));
+            radial-gradient(circle at 20% 20%, rgba(255, 0, 51, 0.15), transparent 50%),
+            radial-gradient(circle at 80% 80%, rgba(255, 0, 51, 0.12), transparent 50%),
+            linear-gradient(135deg, rgba(5, 0, 0, 0.55), rgba(26, 0, 10, 0.55));
         pointer-events: none;
         z-index: 0;
     }
@@ -321,112 +321,43 @@ if (!isset($_SESSION['autenticado'])):
         justify-content: space-between;
         align-items: center;
         background: var(--panel-bg);
-        padding: 18px 25px;
+        padding: 15px 22px;
         border-radius: 2px;
         border: 1px solid var(--panel-border);
-        box-shadow: 0 0 25px rgba(255, 0, 51, 0.3), inset 0 0 30px rgba(255, 0, 51, 0.05);
+        box-shadow: 0 0 25px rgba(255, 0, 51, 0.4), inset 0 0 30px rgba(255, 0, 51, 0.08);
         flex-wrap: wrap;
         gap: 10px;
-        backdrop-filter: blur(8px);
+        backdrop-filter: blur(6px);
         clip-path: polygon(0 10px, 10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px));
     }
     
     .header h2 { 
         font-family: 'Orbitron', sans-serif;
-        font-size: 18px;
+        font-size: 17px;
         margin: 0;
         color: var(--neon-red);
         font-weight: 900;
         letter-spacing: 4px;
-        text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.5);
+        text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
     }
     
-    /* --- DASHBOARD STATS --- */
-    .stats-grid {
-        position: relative;
-        z-index: 2;
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 15px;
-        margin-top: 20px;
-    }
-    
-    .stat-card {
-        background: var(--panel-bg);
-        border-radius: 2px;
-        padding: 20px;
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.25), inset 0 0 20px rgba(255, 0, 51, 0.05);
-        display: flex;
-        align-items: center;
-        gap: 15px;
-        border: 1px solid var(--panel-border);
-        border-left: 3px solid var(--neon-red);
-        position: relative;
-        transition: all 0.3s;
-        clip-path: polygon(0 8px, 8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-    }
-    
-    .stat-card:hover {
-        box-shadow: 0 0 35px rgba(255, 0, 51, 0.6);
-        transform: translateY(-2px);
-    }
-    
-    .stat-card.blue { border-left-color: #ff1a4d; }
-    .stat-card.orange { border-left-color: #ff3366; }
-    .stat-card.red { border-left-color: #ff0033; }
-    
-    .stat-icon {
-        font-size: 30px;
-        width: 55px;
-        height: 55px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 2px;
-        background: rgba(255, 0, 51, 0.15);
-        border: 1px solid rgba(255, 0, 51, 0.4);
-        flex-shrink: 0;
-        color: var(--neon-red);
-        text-shadow: 0 0 15px var(--neon-red);
-    }
-    
-    .stat-info { flex: 1; }
-    
-    .stat-value { 
-        font-family: 'Orbitron', sans-serif;
-        font-size: 28px;
-        font-weight: 900;
-        color: var(--neon-red);
-        line-height: 1;
-        text-shadow: 0 0 15px rgba(255, 0, 51, 0.8);
-    }
-    
-    .stat-label { 
-        font-size: 10px;
-        color: var(--text-secondary);
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        margin-top: 6px;
-        font-family: 'Orbitron', sans-serif;
-        font-weight: 700;
-    }
-    
-    /* --- IPS PANEL --- */
+    /* --- PANEL DE IPs (MUCHO MÁS PEQUEÑO) --- */
     .ips-panel {
         position: relative;
         z-index: 2;
-        margin-top: 20px;
+        margin-top: 15px;
         background: var(--panel-bg);
         border-radius: 2px;
         border: 1px solid var(--panel-border);
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.25);
+        box-shadow: 0 0 20px rgba(255, 0, 51, 0.35);
         overflow: hidden;
-        backdrop-filter: blur(8px);
+        backdrop-filter: blur(6px);
+        max-width: 480px;   /* Ancho reducido — ya no ocupa todo */
     }
     
     .ips-header {
-        padding: 15px 20px;
-        background: linear-gradient(135deg, rgba(255, 0, 51, 0.15), rgba(255, 0, 51, 0.05));
+        padding: 8px 14px;
+        background: linear-gradient(135deg, rgba(255, 0, 51, 0.2), rgba(255, 0, 51, 0.08));
         border-bottom: 1px solid var(--panel-border);
         display: flex;
         justify-content: space-between;
@@ -436,22 +367,27 @@ if (!isset($_SESSION['autenticado'])):
     .ips-header h3 { 
         margin: 0;
         font-family: 'Orbitron', sans-serif;
-        font-size: 14px;
+        font-size: 11px;
         font-weight: 700;
         color: var(--neon-red);
-        letter-spacing: 3px;
-        text-shadow: 0 0 10px rgba(255, 0, 51, 0.7);
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(255, 0, 51, 0.7);
     }
     
-    .ips-body { padding: 15px 20px; max-height: 250px; overflow-y: auto; }
+    .ips-body { 
+        padding: 6px 10px;
+        max-height: 90px;    /* Antes 250px — ahora mucho más pequeño */
+        overflow-y: auto;
+        font-size: 11px;
+    }
     
     .ip-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 10px 12px;
+        padding: 4px 8px;
         border-bottom: 1px solid rgba(255, 0, 51, 0.15);
-        font-size: 13px;
+        font-size: 11px;
         transition: all 0.2s;
     }
     
@@ -462,31 +398,32 @@ if (!isset($_SESSION['autenticado'])):
         font-family: 'Share Tech Mono', monospace;
         font-weight: 700;
         color: var(--neon-red);
-        padding: 3px 10px;
+        padding: 2px 7px;
         border-radius: 2px;
         background: rgba(255, 0, 51, 0.1);
         border: 1px solid rgba(255, 0, 51, 0.3);
-        text-shadow: 0 0 8px rgba(255, 0, 51, 0.6);
+        text-shadow: 0 0 6px rgba(255, 0, 51, 0.6);
+        font-size: 10px;
     }
     
     .ip-count {
         background: var(--neon-red);
         color: #fff;
-        padding: 3px 12px;
-        border-radius: 12px;
-        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 9px;
         font-weight: 700;
         font-family: 'Orbitron', sans-serif;
-        box-shadow: 0 0 12px rgba(255, 0, 51, 0.8);
+        box-shadow: 0 0 10px rgba(255, 0, 51, 0.8);
     }
     
     .ip-bloqueada {
         background: #cc0000;
         color: #fff;
-        padding: 2px 8px;
+        padding: 1px 6px;
         border-radius: 2px;
-        font-size: 10px;
-        margin-left: 6px;
+        font-size: 9px;
+        margin-left: 4px;
         font-weight: 700;
         font-family: 'Orbitron', sans-serif;
         letter-spacing: 1px;
@@ -495,37 +432,37 @@ if (!isset($_SESSION['autenticado'])):
     
     @keyframes pulse {
         0%, 100% { box-shadow: 0 0 5px #cc0000; }
-        50% { box-shadow: 0 0 20px #ff0033, 0 0 30px #ff0033; }
+        50% { box-shadow: 0 0 15px #ff0033, 0 0 25px #ff0033; }
     }
     
-    .empty-state { text-align: center; color: var(--text-dim); padding: 25px; font-size: 13px; letter-spacing: 2px; }
+    .empty-state { text-align: center; color: var(--text-dim); padding: 8px; font-size: 10px; letter-spacing: 2px; }
     
     /* --- TABLA --- */
     .table-container { 
         position: relative;
         z-index: 2;
-        margin-top: 20px;
+        margin-top: 15px;
         background: var(--panel-bg);
         border-radius: 2px;
         border: 1px solid var(--panel-border);
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.25);
+        box-shadow: 0 0 20px rgba(255, 0, 51, 0.35);
         overflow-x: auto;
-        backdrop-filter: blur(8px);
+        backdrop-filter: blur(6px);
     }
     
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
     
-    th, td { padding: 12px 15px; border-bottom: 1px solid rgba(255, 0, 51, 0.15); color: var(--text-primary); }
+    th, td { padding: 10px 14px; border-bottom: 1px solid rgba(255, 0, 51, 0.15); color: var(--text-primary); }
     
     th { 
-        background: linear-gradient(135deg, rgba(255, 0, 51, 0.25), rgba(255, 0, 51, 0.1));
+        background: linear-gradient(135deg, rgba(255, 0, 51, 0.3), rgba(255, 0, 51, 0.12));
         color: var(--neon-red);
         text-transform: uppercase;
         font-family: 'Orbitron', sans-serif;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 2px;
-        text-shadow: 0 0 8px rgba(255, 0, 51, 0.7);
+        text-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
         border-bottom: 1px solid var(--neon-red);
     }
     
@@ -562,7 +499,7 @@ if (!isset($_SESSION['autenticado'])):
     .btn-borrar { 
         background: linear-gradient(135deg, #ff0033, #990022);
         color: #fff;
-        padding: 10px 18px;
+        padding: 9px 16px;
         text-decoration: none;
         border-radius: 2px;
         font-family: 'Orbitron', sans-serif;
@@ -570,7 +507,7 @@ if (!isset($_SESSION['autenticado'])):
         font-size: 11px;
         letter-spacing: 2px;
         border: 1px solid var(--neon-red);
-        box-shadow: 0 0 15px rgba(255, 0, 51, 0.6);
+        box-shadow: 0 0 15px rgba(255, 0, 51, 0.7);
         transition: all 0.3s;
     }
     .btn-borrar:hover { box-shadow: 0 0 30px rgba(255, 0, 51, 1); }
@@ -578,7 +515,7 @@ if (!isset($_SESSION['autenticado'])):
     .logout { 
         background: rgba(255, 0, 51, 0.15);
         color: var(--neon-red);
-        padding: 10px 18px;
+        padding: 9px 16px;
         text-decoration: none;
         border-radius: 2px;
         font-family: 'Orbitron', sans-serif;
@@ -617,7 +554,7 @@ if (!isset($_SESSION['autenticado'])):
     }
     
     .test-btn { 
-        padding: 10px 14px;
+        padding: 9px 13px;
         color: #fff;
         border: 1px solid var(--panel-border);
         border-radius: 2px;
@@ -634,9 +571,9 @@ if (!isset($_SESSION['autenticado'])):
     
     #total-conectados {
         background: var(--neon-red);
-        padding: 5px 14px;
+        padding: 3px 10px;
         border-radius: 2px;
-        font-size: 11px;
+        font-size: 10px;
         font-weight: 700;
         font-family: 'Orbitron', sans-serif;
         letter-spacing: 2px;
@@ -657,40 +594,10 @@ if (!isset($_SESSION['autenticado'])):
         </div>
     </div>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-icon">◉</div>
-            <div class="stat-info">
-                <div class="stat-value" id="stat-usuarios">0</div>
-                <div class="stat-label">Usuarios</div>
-            </div>
-        </div>
-        <div class="stat-card blue">
-            <div class="stat-icon">◈</div>
-            <div class="stat-info">
-                <div class="stat-value" id="stat-ips">0</div>
-                <div class="stat-label">IPs Únicas</div>
-            </div>
-        </div>
-        <div class="stat-card orange">
-            <div class="stat-icon">◆</div>
-            <div class="stat-info">
-                <div class="stat-value" id="stat-tokens">0</div>
-                <div class="stat-label">Tokens</div>
-            </div>
-        </div>
-        <div class="stat-card red">
-            <div class="stat-icon">⛔</div>
-            <div class="stat-info">
-                <div class="stat-value" id="stat-bloqueadas">0</div>
-                <div class="stat-label">IPs Bloqueadas</div>
-            </div>
-        </div>
-    </div>
-
+    <!-- PANEL DE IPs — AHORA MUCHO MÁS PEQUEÑO (sin las stat cards) -->
     <div class="ips-panel">
         <div class="ips-header">
-            <h3>⬢ IPs CONECTADAS EN TIEMPO REAL</h3>
+            <h3>⬢ IPs CONECTADAS</h3>
             <span id="total-conectados">0 ONLINE</span>
         </div>
         <div class="ips-body" id="ips-lista">
@@ -753,10 +660,6 @@ if (!isset($_SESSION['autenticado'])):
                 if (lineas.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--text-dim); letter-spacing: 2px;">// NO DATA CAPTURED //</td></tr>';
                     document.getElementById('ips-lista').innerHTML = '<div class="empty-state">// ESPERANDO CONEXIONES //</div>';
-                    document.getElementById('stat-usuarios').textContent = '0';
-                    document.getElementById('stat-ips').textContent = '0';
-                    document.getElementById('stat-tokens').textContent = '0';
-                    document.getElementById('stat-bloqueadas').textContent = ips_bloqueadas.length;
                     document.getElementById('total-conectados').textContent = '0 ONLINE';
                     ultimoTotal = 0;
                     ultimosTokens = 0;
@@ -799,13 +702,7 @@ if (!isset($_SESSION['autenticado'])):
                     }
                 });
 
-                let totalUsuarios = Object.keys(clientes).length;
                 let totalIPsUnicas = Object.keys(contadorIPs).length;
-
-                document.getElementById('stat-usuarios').textContent = totalUsuarios;
-                document.getElementById('stat-ips').textContent = totalIPsUnicas;
-                document.getElementById('stat-tokens').textContent = tokensActuales;
-                document.getElementById('stat-bloqueadas').textContent = ips_bloqueadas.length;
                 document.getElementById('total-conectados').textContent = totalIPsUnicas + ' ONLINE';
 
                 let ipsArray = Object.keys(contadorIPs).map(ip => ({
@@ -819,7 +716,7 @@ if (!isset($_SESSION['autenticado'])):
                     ipsHtml = '<div class="empty-state">// ESPERANDO CONEXIONES //</div>';
                 } else {
                     ipsArray.forEach(item => {
-                        let bloqueoTag = item.bloqueada ? '<span class="ip-bloqueada">⛔ BLOCKED</span>' : '';
+                        let bloqueoTag = item.bloqueada ? '<span class="ip-bloqueada">⛔</span>' : '';
                         ipsHtml += `
                             <div class="ip-row">
                                 <div>
@@ -827,7 +724,7 @@ if (!isset($_SESSION['autenticado'])):
                                     ${bloqueoTag}
                                 </div>
                                 <div>
-                                    <span class="ip-count">${item.count} ${item.count === 1 ? 'LINK' : 'LINKS'}</span>
+                                    <span class="ip-count">${item.count}</span>
                                 </div>
                             </div>
                         `;
