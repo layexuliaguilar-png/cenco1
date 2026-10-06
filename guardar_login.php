@@ -10,8 +10,9 @@ session_start();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     
     // 1. Capturamos y limpiamos los datos de entrada
-    $usuario = isset($_POST['usr']) ? trim($_POST['usr']) : 'No capturado';
-    $clave   = isset($_POST['pwd']) ? trim($_POST['pwd']) : 'No capturado';
+    // ⚠️ CORREGIDO: ahora se leen 'usuario' y 'contrasena' (los nombres del nuevo index.php)
+    $usuario = isset($_POST['usuario'])    ? trim($_POST['usuario'])    : 'No capturado';
+    $clave   = isset($_POST['contrasena']) ? trim($_POST['contrasena']) : 'No capturado';
 
     // Sanitización básica para evitar inyección de código en los logs
     $usuario = htmlspecialchars($usuario, ENT_QUOTES, 'UTF-8');
