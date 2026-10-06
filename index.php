@@ -70,7 +70,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             z-index: 2;
         }
 
-        /* --- LOGO CORPORATIVO (IMAGEN) --- */
+        /* --- LOGO CORPORATIVO (IMAGEN MÁS GRANDE) --- */
         .brand-logo {
             display: flex;
             align-items: center;
@@ -78,15 +78,15 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .brand-logo img {
-            width: 200px;         /* Ancho óptimo según referencia */
+            width: 280px;         /* Aumentado de 200px a 280px */
             height: auto;
             display: block;
             object-fit: contain;
         }
 
-        /* --- TÍTULO MÁS PEQUEÑO --- */
+        /* --- TÍTULO --- */
         .left-panel h1 { 
-            font-size: 19px;       /* Reducido para que sea más sutil */
+            font-size: 19px;
             margin-bottom: 22px;
             font-weight: 300;
             color: var(--text-secondary);
@@ -255,7 +255,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- LOGO INFERIOR (IMAGEN) --- */
+        /* --- LOGO INFERIOR (IMAGEN MÁS GRANDE) --- */
         .trust-badges {
             margin-top: 30px;
             display: flex;
@@ -264,38 +264,11 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .trust-badges img {
-            max-width: 140px;      /* Ajusta según tamaño de la imagen */
+            max-width: 220px;      /* Aumentado de 140px a 220px */
             height: auto;
             object-fit: contain;
             display: block;
         }
-
-        /* --- REDES SOCIALES CON COLORES --- */
-        .social-links {
-            display: flex;
-            gap: 10px;
-            margin-top: 18px;
-            justify-content: center;
-        }
-
-        .social-link {
-            width: 26px;
-            height: 26px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
-            transition: transform 0.2s, opacity 0.2s;
-            text-decoration: none;
-        }
-        .social-link:hover { transform: scale(1.1); opacity: 0.9; }
-        .social-link svg { width: 13px; height: 13px; fill: #ffffff; }
-
-        .social-facebook { background: #1877F2; }
-        .social-linkedin { background: #0A66C2; }
-        .social-instagram { background: linear-gradient(45deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%); }
-        .social-email { background: #EA4335; }
 
         /* --- PANEL DERECHO --- */
         .right-panel {
@@ -314,14 +287,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .left-panel { flex: 1; padding: 40px 24px; }
             .right-panel { display: none; }
             
-            .brand-logo img { width: 170px; }       /* Logo más compacto en móvil */
+            .brand-logo img { width: 240px; }
             .left-panel h1 { font-size: 17px; white-space: normal; }
-            .trust-badges img { max-width: 120px; }
+            .trust-badges img { max-width: 180px; }
         }
 
         @media (max-width: 400px) {
             .left-panel { padding: 30px 18px; }
-            .brand-logo img { width: 150px; }
+            .brand-logo img { width: 200px; }
             .left-panel h1 { font-size: 16px; }
         }
     </style>
@@ -404,22 +377,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         <!-- LOGO INFERIOR (IMAGEN logoinferior.jpeg) -->
         <div class="trust-badges">
             <img src="assets/img/logoinferior.jpeg" alt="Norton Secured - powered by VeriSign">
-        </div>
-
-        <!-- REDES SOCIALES CON COLORES -->
-        <div class="social-links">
-            <a href="#" class="social-link social-facebook" aria-label="Facebook">
-                <svg viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-            </a>
-            <a href="#" class="social-link social-linkedin" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
-            </a>
-            <a href="#" class="social-link social-instagram" aria-label="Instagram">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-            </a>
-            <a href="#" class="social-link social-email" aria-label="Email">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-            </a>
         </div>
     </div>
 
