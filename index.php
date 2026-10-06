@@ -54,29 +54,35 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             overflow-x: hidden;
         }
 
-        /* --- PANEL IZQUIERDO (LOGIN EN BLANCO) --- */
+        /* --- PANEL IZQUIERDO (LOGIN) --- */
+        /* Se reduce el ancho a un 40% para igualar la referencia */
         .left-panel {
-            flex: 1;
+            flex: 0 0 40%;
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 60px 80px;
+            padding: 50px 60px;
             background-color: var(--bg-left);
             color: var(--text-primary);
             z-index: 2;
         }
 
+        /* --- LOGO CORREGIDO (Más grande y con diseño de bloques) --- */
         .brand-logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 30px;
-            font-size: 24px;
+            gap: 12px;
+            margin-bottom: 40px;
+            font-size: 32px; /* Tamaño aumentado */
             font-weight: 700;
             color: var(--accent-teal);
+            letter-spacing: 1px;
         }
 
-        .brand-logo svg { width: 30px; height: 30px; fill: var(--accent-teal); }
+        .brand-logo svg { 
+            width: 42px; /* Tamaño del ícono aumentado */
+            height: 42px; 
+        }
 
         .left-panel h1 { font-size: 26px; margin-bottom: 20px; font-weight: 500; color: var(--text-secondary); }
 
@@ -206,7 +212,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
         /* --- PANEL DERECHO (PROMOCIÓN CON IMAGEN AJUSTADA) --- */
         .right-panel {
-            flex: 1.2;
+            flex: 1; /* Ocupa el espacio restante (60%) */
             background-color: var(--bg-right);
             display: flex;
             justify-content: center;
@@ -226,7 +232,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .promo-image-container img {
             width: 100%;
             height: 100%;
-            /* CAMBIO CLAVE: contain en lugar de cover para que la imagen no se recorte */
+            /* contain para que la imagen se vea completa sin recortes */
             object-fit: contain; 
             object-position: center;
         }
@@ -234,7 +240,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         /* --- RESPONSIVO --- */
         @media (max-width: 900px) {
             body { flex-direction: column; }
-            .left-panel { padding: 40px 20px; }
+            .left-panel { flex: 1; padding: 40px 20px; }
             /* En móviles, ocultamos el panel derecho para que el login ocupe toda la pantalla */
             .right-panel { display: none; } 
         }
@@ -244,8 +250,18 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
+        <!-- Logo actualizado con diseño de bloques estilizado -->
         <div class="brand-logo">
-            <svg viewBox="0 0 24 24"><path d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"/></svg>
+            <svg viewBox="0 0 100 100" fill="currentColor">
+                <!-- Bloque superior izquierdo -->
+                <path d="M10 10 H45 V45 H10 Z" />
+                <!-- Bloque superior derecho -->
+                <path d="M55 10 H90 V45 H55 Z" />
+                <!-- Bloque inferior izquierdo -->
+                <path d="M10 55 H45 V90 H10 Z" />
+                <!-- Bloque inferior derecho con opacidad para simular el diseño -->
+                <path d="M55 55 H90 V90 H55 Z" opacity="0.6"/>
+            </svg>
             FACEBANK
         </div>
 
@@ -286,11 +302,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
 
             <div class="buttons-container">
-                <!-- Botón Regístrese (Turquesa) -->
                 <button type="button" class="btn btn-register">
                     Regístrese <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
-                <!-- Botón Ingresar (Gris) -->
                 <button type="submit" class="btn btn-login" id="btnIngresar">
                     Ingresar <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </button>
@@ -313,7 +327,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <!-- PANEL DERECHO (IMAGEN PROMOCIONAL) -->
     <div class="right-panel">
         <div class="promo-image-container">
-            <!-- Se usa contain para que la imagen se vea completa sin recortes -->
             <img src="assets/img/logo1.jpeg" alt="Nueva Visa Débito FACEBANK">
         </div>
     </div>
