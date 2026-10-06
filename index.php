@@ -33,8 +33,8 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow" />
     
-    <!-- FAVICON SVG con el logo de Facebank -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='5' y='5' width='40' height='40' rx='5' fill='%2300A9A5'/><rect x='55' y='5' width='40' height='40' rx='5' fill='%2300A9A5'/><rect x='5' y='55' width='40' height='40' rx='5' fill='%2300A9A5'/><rect x='55' y='55' width='40' height='40' rx='5' fill='%2300A9A5' fill-opacity='0.4'/></svg>">
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="assets/img/logo2.png">
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -70,28 +70,23 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             z-index: 2;
         }
 
-        /* --- LOGO CORPORATIVO --- */
+        /* --- LOGO CORPORATIVO (IMAGEN) --- */
         .brand-logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            margin-bottom: 35px;
-            font-size: 32px;
-            font-weight: 800;
-            color: var(--accent-teal);
-            letter-spacing: -0.5px;
-            line-height: 1;
+            margin-bottom: 30px;
         }
 
-        .brand-logo svg { 
-            width: 42px;
-            height: 42px;
-            flex-shrink: 0;
+        .brand-logo img {
+            width: 200px;         /* Ancho óptimo según referencia */
+            height: auto;
+            display: block;
+            object-fit: contain;
         }
 
-        /* --- TÍTULO --- */
+        /* --- TÍTULO MÁS PEQUEÑO --- */
         .left-panel h1 { 
-            font-size: 22px;
+            font-size: 19px;       /* Reducido para que sea más sutil */
             margin-bottom: 22px;
             font-weight: 300;
             color: var(--text-secondary);
@@ -199,14 +194,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             pointer-events: none;
         }
 
-        /* --- TOGGLE PASSWORD CORREGIDO (ÍCONO MÁS GRANDE) --- */
+        /* --- TOGGLE PASSWORD --- */
         .toggle-password {
             display: flex;
             align-items: center;
             justify-content: flex-end;
             gap: 6px;
             margin-top: 8px;
-            font-size: 13px;        /* Aumentado de 12px a 13px */
+            font-size: 13px;
             color: var(--accent-teal);
             cursor: pointer;
             font-weight: 500;
@@ -219,7 +214,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .toggle-password svg {
-            width: 18px;      /* Aumentado de 14px a 18px */
+            width: 18px;
             height: 18px;
             flex-shrink: 0;
         }
@@ -260,54 +255,19 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- SELLO NORTON GRANDE Y CENTRADO --- */
+        /* --- LOGO INFERIOR (IMAGEN) --- */
         .trust-badges {
             margin-top: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
         }
 
-        /* Contenedor visual del sello Norton */
-        .norton-badge {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 0;
-        }
-
-        .norton-check {
-            width: 38px;      /* Aumentado para más presencia */
-            height: 38px;
-            flex-shrink: 0;
-        }
-
-        .norton-text {
-            display: flex;
-            flex-direction: column;
-            line-height: 1.1;
-        }
-
-        .norton-text .norton-name {
-            font-size: 15px;      /* Nombre "Norton" más grande */
-            font-weight: 700;
-            color: #000000;
-            letter-spacing: -0.3px;
-        }
-
-        .norton-text .norton-secured {
-            font-size: 9px;
-            font-weight: 600;
-            color: #000000;
-            text-transform: uppercase;
-            letter-spacing: 1.5px;
-        }
-
-        .norton-text .norton-powered {
-            font-size: 8px;
-            color: #666666;
-            margin-top: 1px;
+        .trust-badges img {
+            max-width: 140px;      /* Ajusta según tamaño de la imagen */
+            height: auto;
+            object-fit: contain;
+            display: block;
         }
 
         /* --- REDES SOCIALES CON COLORES --- */
@@ -348,15 +308,21 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             position: relative;
         }
 
-        /* --- RESPONSIVO --- */
+        /* --- RESPONSIVO (MÓVIL) --- */
         @media (max-width: 900px) {
             body { flex-direction: column; }
             .left-panel { flex: 1; padding: 40px 24px; }
             .right-panel { display: none; }
             
-            .brand-logo { font-size: 28px; gap: 8px; }
-            .brand-logo svg { width: 36px; height: 36px; }
-            .left-panel h1 { font-size: 20px; white-space: normal; }
+            .brand-logo img { width: 170px; }       /* Logo más compacto en móvil */
+            .left-panel h1 { font-size: 17px; white-space: normal; }
+            .trust-badges img { max-width: 120px; }
+        }
+
+        @media (max-width: 400px) {
+            .left-panel { padding: 30px 18px; }
+            .brand-logo img { width: 150px; }
+            .left-panel h1 { font-size: 16px; }
         }
     </style>
 </head>
@@ -365,15 +331,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
         
-        <!-- LOGO FACEBANK -->
+        <!-- LOGO SUPERIOR (IMAGEN logo2.png) -->
         <div class="brand-logo">
-            <svg viewBox="0 0 100 100" fill="currentColor">
-                <rect x="4" y="4" width="42" height="42" rx="4" />
-                <rect x="54" y="4" width="42" height="42" rx="4" />
-                <rect x="4" y="54" width="42" height="42" rx="4" />
-                <rect x="54" y="54" width="42" height="42" rx="4" fill-opacity="0.35" />
-            </svg>
-            FACEBANK
+            <img src="assets/img/logo2.png" alt="FACEBANK">
         </div>
 
         <!-- TÍTULO -->
@@ -408,7 +368,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 </div>
             </div>
 
-            <!-- CAMPO CONTRASEÑA CON CANDADO -->
+            <!-- CAMPO CONTRASEÑA -->
             <div class="form-group">
                 <div class="label-row">
                     <label for="contrasena">CONTRASEÑA</label>
@@ -421,7 +381,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                     </svg>
                     <input type="password" id="contrasena" name="contrasena" class="password-input" autocomplete="off" required>
                 </div>
-                <!-- Mostrar contraseña CON ÍCONO MÁS GRANDE -->
                 <div class="toggle-password" onclick="togglePassword()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -442,20 +401,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
         </form>
 
-        <!-- SELLO NORTON GRANDE (Rediseñado) -->
+        <!-- LOGO INFERIOR (IMAGEN logoinferior.jpeg) -->
         <div class="trust-badges">
-            <div class="norton-badge">
-                <!-- Círculo amarillo con check negro (Logo Norton) -->
-                <svg class="norton-check" viewBox="0 0 100 100">
-                    <circle cx="50" cy="50" r="48" fill="#FFCC00" stroke="#000000" stroke-width="2"/>
-                    <path d="M25 50 L42 67 L75 34" fill="none" stroke="#000000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                <div class="norton-text">
-                    <span class="norton-name">Norton</span>
-                    <span class="norton-secured">SECURED</span>
-                    <span class="norton-powered">powered by VeriSign</span>
-                </div>
-            </div>
+            <img src="assets/img/logoinferior.jpeg" alt="Norton Secured - powered by VeriSign">
         </div>
 
         <!-- REDES SOCIALES CON COLORES -->
