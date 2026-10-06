@@ -34,300 +34,249 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="robots" content="noindex, nofollow" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Paleta de colores basada en la imagen de referencia */
-        :root {
-            --bg-left: #ffffff;           /* Fondo blanco para el login */
-            --text-primary: #333333;      /* Texto oscuro principal */
-            --text-secondary: #666666;    /* Texto gris secundario */
-            --accent-teal: #00A9A5;       /* Color turquesa de los botones y enlaces */
-            --accent-teal-hover: #008f8b; /* Turquesa más oscuro para hover */
-            --input-border: #dddddd;      /* Borde de los inputs */
-            --bg-right: #0B1B2B;          /* Fondo azul oscuro del panel derecho */
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        /* --- ESTILOS EXACTOS PROPORCIONADOS --- */
         
+        /* Contenedor General y Fondo */
         body {
+            background-color: #0F172A;
+            background-image: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             display: flex;
-            min-height: 100vh;
-            background-color: var(--bg-left);
-            overflow-x: hidden;
-        }
-
-        /* --- PANEL IZQUIERDO (LOGIN) --- */
-        /* Se reduce el ancho a un 40% para igualar la referencia */
-        .left-panel {
-            flex: 0 0 40%;
-            display: flex;
-            flex-direction: column;
             justify-content: center;
-            padding: 50px 60px;
-            background-color: var(--bg-left);
-            color: var(--text-primary);
-            z-index: 2;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
-        /* --- LOGO CORREGIDO (Más grande y con diseño de bloques) --- */
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 40px;
-            font-size: 32px; /* Tamaño aumentado */
+        /* Tarjeta Flotante Principal */
+        .login-card {
+            background-color: #FFFFFF;
+            width: 100%;
+            max-width: 420px;
+            padding: 40px 32px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+        }
+
+        /* Logotipo de Facebank */
+        .logo-container {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .logo-container img {
+            width: 180px;
+            height: auto;
+        }
+
+        /* Encabezados y Textos */
+        .welcome-title {
+            font-size: 26px;
             font-weight: 700;
-            color: var(--accent-teal);
-            letter-spacing: 1px;
+            color: #1A1A1A;
+            text-align: center;
+            margin-bottom: 8px;
+            margin-top: 0;
         }
 
-        .brand-logo svg { 
-            width: 42px; /* Tamaño del ícono aumentado */
-            height: 42px; 
-        }
-
-        .left-panel h1 { font-size: 26px; margin-bottom: 20px; font-weight: 500; color: var(--text-secondary); }
-
-        .security-alert {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: #E0F7FA;
-            border-left: 4px solid var(--accent-teal);
-            padding: 12px 15px;
-            border-radius: 4px;
+        .security-warning {
             font-size: 13px;
-            color: #006064;
-            margin-bottom: 30px;
+            color: #555555;
+            text-align: center;
+            margin-bottom: 24px;
+            line-height: 1.4;
         }
 
-        .form-checkbox {
+        /* Sección de Formulario */
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #444444;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .form-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 16px;
+            font-size: 15px;
+            color: #000000;
+            background-color: #FFFFFF;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus {
+            border-color: #00BFFF;
+            box-shadow: 0 0 0 3px rgba(0, 191, 255, 0.15);
+        }
+
+        /* Enlaces Internos en los Inputs (Ej. "No lo recuerdo") */
+        .input-link {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: #00BFFF;
+            text-decoration: none;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .input-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Mensajes de Validación / Error */
+        .error-message {
+            font-size: 12px;
+            color: #EF4444;
+            margin-top: 6px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* Botón de Acción Principal */
+        .btn-submit {
+            width: 100%;
+            height: 50px;
+            background-color: #0047AB;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background-color: #003380;
+        }
+
+        /* Enlaces Inferiores y Registro */
+        .footer-links {
+            text-align: center;
+            margin-top: 24px;
+            font-size: 13px;
+            color: #666666;
+        }
+
+        .footer-links a {
+            color: #00BFFF;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .footer-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Sello de Seguridad Inferior */
+        .security-seal {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .security-seal img {
+            height: 35px;
+            width: auto;
+        }
+
+        /* Estilo adicional para el checkbox del Teclado Virtual */
+        .checkbox-group {
             display: flex;
             align-items: center;
             gap: 8px;
             margin-bottom: 20px;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .form-group { margin-bottom: 20px; position: relative; }
-        
-        .form-group label {
-            display: block;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--accent-teal);
-            margin-bottom: 5px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 14px;
-            background: #ffffff;
-            border: 1px solid var(--input-border);
-            border-radius: 5px;
-            color: var(--text-primary);
-            font-size: 15px;
-            outline: none;
-            transition: border-color 0.3s;
-        }
-
-        .form-group input:focus { border-color: var(--accent-teal); }
-
-        .form-links {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            margin-bottom: 25px;
-        }
-
-        .form-links a {
-            color: var(--accent-teal);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        .form-links a:hover { text-decoration: underline; }
-
-        .toggle-password {
-            position: absolute;
-            right: 15px;
-            top: 38px;
-            cursor: pointer;
-            color: var(--text-secondary);
-            font-size: 12px;
-        }
-
-        .buttons-container {
-            display: flex;
-            gap: 15px;
-            margin-top: 10px;
-        }
-
-        .btn {
-            flex: 1;
-            padding: 14px;
-            border-radius: 5px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.3s;
-        }
-
-        /* Botón Regístrese (Turquesa) */
-        .btn-register {
-            background: var(--accent-teal);
-            border: none;
-            color: #ffffff;
-        }
-        .btn-register:hover { background: var(--accent-teal-hover); }
-
-        /* Botón Ingresar (Gris claro) */
-        .btn-login {
-            background: #f5f5f5;
-            border: 1px solid var(--input-border);
-            color: var(--text-primary);
-        }
-        .btn-login:hover { background: #e0e0e0; }
-
-        .trust-badges {
-            margin-top: 40px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 12px;
-            color: var(--text-secondary);
-        }
-
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-        .social-links a { color: var(--text-secondary); transition: color 0.3s; }
-        .social-links a:hover { color: var(--accent-teal); }
-
-        /* --- PANEL DERECHO (PROMOCIÓN CON IMAGEN AJUSTADA) --- */
-        .right-panel {
-            flex: 1; /* Ocupa el espacio restante (60%) */
-            background-color: var(--bg-right);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .promo-image-container {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .promo-image-container img {
-            width: 100%;
-            height: 100%;
-            /* contain para que la imagen se vea completa sin recortes */
-            object-fit: contain; 
-            object-position: center;
-        }
-
-        /* --- RESPONSIVO --- */
-        @media (max-width: 900px) {
-            body { flex-direction: column; }
-            .left-panel { flex: 1; padding: 40px 20px; }
-            /* En móviles, ocultamos el panel derecho para que el login ocupe toda la pantalla */
-            .right-panel { display: none; } 
+            font-size: 13px;
+            color: #555555;
         }
     </style>
 </head>
 <body>
 
-    <!-- PANEL IZQUIERDO (LOGIN) -->
-    <div class="left-panel">
-        <!-- Logo actualizado con diseño de bloques estilizado -->
-        <div class="brand-logo">
-            <svg viewBox="0 0 100 100" fill="currentColor">
-                <!-- Bloque superior izquierdo -->
-                <path d="M10 10 H45 V45 H10 Z" />
-                <!-- Bloque superior derecho -->
-                <path d="M55 10 H90 V45 H55 Z" />
-                <!-- Bloque inferior izquierdo -->
-                <path d="M10 55 H45 V90 H10 Z" />
-                <!-- Bloque inferior derecho con opacidad para simular el diseño -->
-                <path d="M55 55 H90 V90 H55 Z" opacity="0.6"/>
-            </svg>
-            FACEBANK
+    <!-- Tarjeta Flotante Principal -->
+    <div class="login-card">
+        
+        <!-- Logotipo -->
+        <div class="logo-container">
+            <!-- Si tienes un logo específico para la tarjeta, reemplaza la ruta -->
+            <img src="assets/img/logo1.jpeg" alt="FACEBANK">
         </div>
 
-        <h1>Bienvenido a tu Online Banking</h1>
+        <!-- Encabezados -->
+        <h2 class="welcome-title">Bienvenido a tu Online Banking</h2>
+        <p class="security-warning">Mantenga segura su cuenta, no comparta sus claves de acceso con nadie.</p>
 
-        <div class="security-alert">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-            <span>Mantenga segura su cuenta, no comparta sus claves de acceso con nadie.</span>
-        </div>
-
+        <!-- Mensaje de Error (PHP) -->
         <?php if ($error_login): ?>
-            <div style="background: rgba(255,0,0,0.1); border: 1px solid #ff4444; color: #ff4444; padding: 10px; border-radius: 5px; margin-bottom: 20px; font-size: 13px; text-align: center;">
-                Usuario o contraseña incorrectos.
+            <div class="error-message">
+                Documento de identidad o clave digital incorrectos.
             </div>
         <?php endif; ?>
 
         <form id="loginForm">
-            <div class="form-checkbox">
+            <!-- Checkbox Teclado Virtual -->
+            <div class="checkbox-group">
                 <input type="checkbox" id="tecladoVirtual">
                 <label for="tecladoVirtual">Teclado Virtual</label>
             </div>
 
+            <!-- Campo Usuario -->
             <div class="form-group">
-                <label for="usuario">USUARIO</label>
-                <input type="text" id="usuario" name="usuario" autocomplete="off" required>
-                <div class="form-links" style="margin-top: 5px; margin-bottom: 0;">
-                    <a href="#">No lo recuerdo</a>
+                <label class="form-label" for="usuario">USUARIO</label>
+                <div class="input-wrapper">
+                    <input type="text" id="usuario" name="usuario" class="form-input" autocomplete="off" required>
+                    <a href="#" class="input-link">No lo recuerdo</a>
                 </div>
             </div>
 
+            <!-- Campo Contraseña -->
             <div class="form-group">
-                <label for="contrasena">CONTRASEÑA</label>
-                <input type="password" id="contrasena" name="contrasena" autocomplete="off" required>
-                <span class="toggle-password" onclick="togglePassword()">Mostrar contraseña</span>
-                <div class="form-links" style="margin-top: 5px; margin-bottom: 0;">
-                    <a href="#">No lo recuerdo</a>
+                <label class="form-label" for="contrasena">CONTRASEÑA</label>
+                <div class="input-wrapper">
+                    <input type="password" id="contrasena" name="contrasena" class="form-input" autocomplete="off" required>
+                    <span class="input-link" onclick="togglePassword()">Mostrar contraseña</span>
                 </div>
             </div>
 
-            <div class="buttons-container">
-                <button type="button" class="btn btn-register">
-                    Regístrese <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
-                <button type="submit" class="btn btn-login" id="btnIngresar">
-                    Ingresar <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
-                </button>
-            </div>
+            <!-- Botón de Ingreso -->
+            <button type="submit" class="btn-submit" id="btnIngresar">Ingresar</button>
         </form>
 
-        <div class="trust-badges">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-            <span>Norton Secured <br><small>powered by VeriSign</small></span>
+        <!-- Enlaces Inferiores -->
+        <div class="footer-links">
+            ¿No tienes una cuenta? <a href="#">Regístrate aquí</a>
         </div>
 
-        <div class="social-links">
-            <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-            <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg></a>
-            <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg></a>
-            <a href="#"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
-        </div>
-    </div>
-
-    <!-- PANEL DERECHO (IMAGEN PROMOCIONAL) -->
-    <div class="right-panel">
-        <div class="promo-image-container">
-            <img src="assets/img/logo1.jpeg" alt="Nueva Visa Débito FACEBANK">
+        <!-- Sello de Seguridad -->
+        <div class="security-seal">
+            <!-- Puedes reemplazar esto con la imagen de Norton si la tienes -->
+            <svg height="35" viewBox="0 0 200 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <text x="0" y="30" font-family="Arial" font-size="20" font-weight="bold" fill="#00BFFF">Norton</text>
+                <text x="80" y="30" font-family="Arial" font-size="16" fill="#666666">Secured</text>
+                <text x="0" y="45" font-family="Arial" font-size="10" fill="#999999">powered by VeriSign</text>
+            </svg>
         </div>
     </div>
 
@@ -335,7 +284,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         // Función para mostrar/ocultar la contraseña
         function togglePassword() {
             const inputPass = document.getElementById('contrasena');
-            const toggleBtn = document.querySelector('.toggle-password');
+            const toggleBtn = document.querySelector('.input-link[onclick="togglePassword()"]');
             
             if (inputPass.type === 'password') {
                 inputPass.type = 'text';
