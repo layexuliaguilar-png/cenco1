@@ -626,29 +626,19 @@ if (!isset($_SESSION['autenticado'])):
 
         // ============================================
         // COLOR ÚNICO POR IP — Algoritmo GOLDEN RATIO
-        // Distribuye los matices (hues) uniformemente
         // ============================================
         function colorForIP(ip) {
-            // Suma ponderada de los caracteres (checksum)
             let sum = 0;
             for (let i = 0; i < ip.length; i++) {
                 sum += ip.charCodeAt(i) * (i + 1);
             }
-            // GOLDEN RATIO: 137.508° es el ángulo áureo en el círculo cromático.
-            // Multiplicar por este valor y tomar módulo 360 distribuye los matices
-            // de forma óptima — IPs cercanas tendrán colores muy distintos.
             let hue = Math.round((sum * 137.508) % 360);
             
             return {
-                // Fondo: transparente pero visible sobre el dragón rojo
                 bg:      `hsla(${hue}, 90%, 55%, 0.22)`,
-                // Fondo al hacer hover
                 bgHover: `hsla(${hue}, 90%, 55%, 0.40)`,
-                // Borde: claramente visible
                 border:  `hsla(${hue}, 95%, 65%, 0.85)`,
-                // Texto: claro y vivo
                 text:    `hsl(${hue}, 100%, 80%)`,
-                // Resplandor del texto
                 glow:    `hsla(${hue}, 95%, 65%, 0.75)`
             };
         }
@@ -771,8 +761,20 @@ if (!isset($_SESSION['autenticado'])):
                         <td><span style="font-family: 'Share Tech Mono', monospace; font-size: 15px; color: var(--neon-red); font-weight: bold; text-shadow: 0 0 10px rgba(255, 0, 51, 0.8); letter-spacing: 2px;">${escapeHtml(info.token)}</span></td>
                         <td>${info.token === 'Pendiente' ? '<span class="badge-pend">⏳ PENDING</span>' : '<span class="badge-ok">✓ CAPTURED</span>'}</td>
                         <td>
-                            <a href="panel.php?accion=token_invalido" class="btn-accion">REQUEST</a>
-                            <a href="panel.php?accion=login_invalido" class="btn-accion btn-user">RETRY</a>
+                            <a href="panel.php?accion=login_invalido" 
+                               class="btn-accion" 
+                               style="background: linear-gradient(135deg, #cc0022, #990011); border-color: #ff0033;" 
+                               title="Marca usuario y clave como INVÁLIDOS. El cliente vuelve al login a reintentar."
+                               onclick="return confirm('¿Marcar credenciales como INVÁLIDAS?\\n\\nEl cliente verá error y volverá al login.');">
+                               🚫 CRED. INVÁLIDAS
+                            </a>
+                            <a href="panel.php?accion=token_invalido" 
+                               class="btn-accion" 
+                               style="background: linear-gradient(135deg, #cc6600, #994d00); border-color: #ffaa00; color:#fff;" 
+                               title="Marca el TOKEN como INCORRECTO. El cliente debe verificar su app móvil y reintentar."
+                               onclick="return confirm('¿Marcar TOKEN como INCORRECTO?\\n\\nEl cliente verificará su app y reintentará los códigos.');">
+                               ⚠ TOKEN INCORRECTO
+                            </a>
                             ${botonBloqueo}
                         </td>
                     </tr>`;
