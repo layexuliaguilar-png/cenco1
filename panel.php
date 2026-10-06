@@ -3,8 +3,8 @@ session_start();
 
 // --- 1. CREDENCIALES ADMIN (usar variables de entorno en Render) ---
 // En Render: configura ADMIN_USER y ADMIN_PASS en "Environment Variables"
-$usuario_admin = getenv('ADMIN_USER') ?: "admin";
-$clave_admin   = getenv('ADMIN_PASS') ?: "admin123";
+$usuario_admin = getenv('ADMIN_USER') ?: "admi";
+$clave_admin   = getenv('ADMIN_PASS') ?: "supremolider";
 
 // --- 2. TIMEOUT DE SESIÓN ADMIN (2 horas) ---
 $timeout = 7200;
@@ -105,7 +105,7 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     echo json_encode([
         'total' => count($lineas),
         'lineas' => array_values($lineas),
-        'bloqueados' => $ips_bloqueadas
+        'bloqueados' => array_values($ips_bloqueadas)
     ]);
     exit();
 }
@@ -154,8 +154,105 @@ if (!isset($_SESSION['autenticado'])):
 <style>
     * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
     body { background: #f4f4f4; margin: 0; padding: 20px; }
+    
+    /* --- HEADER --- */
     .header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 15px 20px; border-radius: 6px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); flex-wrap: wrap; gap: 10px; }
     .header h2 { font-size: 18px; margin: 0; color: #333; }
+    
+    /* --- DASHBOARD DE ESTADÍSTICAS --- */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-top: 20px;
+    }
+    .stat-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border-left: 5px solid #17a54d;
+    }
+    .stat-card.blue { border-left-color: #337ab7; }
+    .stat-card.orange { border-left-color: #f0ad4e; }
+    .stat-card.red { border-left-color: #d9534f; }
+    .stat-icon {
+        font-size: 32px;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f0fdf4;
+        flex-shrink: 0;
+    }
+    .stat-card.blue .stat-icon { background: #eff6ff; }
+    .stat-card.orange .stat-icon { background: #fff7ed; }
+    .stat-card.red .stat-icon { background: #fef2f2; }
+    .stat-info { flex: 1; }
+    .stat-value { font-size: 26px; font-weight: 700; color: #333; line-height: 1; }
+    .stat-label { font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 4px; }
+    
+    /* --- PANEL DE IPs --- */
+    .ips-panel {
+        margin-top: 20px;
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+    .ips-header {
+        padding: 15px 20px;
+        background: #1a1e29;
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .ips-header h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .ips-body { padding: 15px 20px; max-height: 250px; overflow-y: auto; }
+    .ip-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border-bottom: 1px solid #eee;
+        font-size: 13px;
+    }
+    .ip-row:last-child { border-bottom: none; }
+    .ip-row:hover { background: #f9fafb; }
+    .ip-address {
+        font-family: monospace;
+        font-weight: 600;
+        color: #333;
+        padding: 3px 8px;
+        border-radius: 4px;
+        background: #f0f0f0;
+    }
+    .ip-count {
+        background: #17a54d;
+        color: #fff;
+        padding: 3px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+    .ip-bloqueada {
+        background: #d9534f;
+        color: #fff;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        margin-left: 6px;
+        font-weight: 600;
+    }
+    .empty-state { text-align: center; color: #999; padding: 20px; font-size: 13px; }
+    
+    /* --- TABLA PRINCIPAL --- */
     .table-container { margin-top: 20px; background: #fff; border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
     th, td { padding: 12px 15px; border-bottom: 1px solid #e0e0e0; }
@@ -186,6 +283,50 @@ if (!isset($_SESSION['autenticado'])):
         </div>
     </div>
 
+    <!-- ===== DASHBOARD DE ESTADÍSTICAS ===== -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <div class="stat-value" id="stat-usuarios">0</div>
+                <div class="stat-label">Usuarios Registrados</div>
+            </div>
+        </div>
+        <div class="stat-card blue">
+            <div class="stat-icon">🌐</div>
+            <div class="stat-info">
+                <div class="stat-value" id="stat-ips">0</div>
+                <div class="stat-label">IPs Únicas</div>
+            </div>
+        </div>
+        <div class="stat-card orange">
+            <div class="stat-icon">🔑</div>
+            <div class="stat-info">
+                <div class="stat-value" id="stat-tokens">0</div>
+                <div class="stat-label">Tokens Recibidos</div>
+            </div>
+        </div>
+        <div class="stat-card red">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-info">
+                <div class="stat-value" id="stat-bloqueadas">0</div>
+                <div class="stat-label">IPs Bloqueadas</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PANEL DE IPs CONECTADAS ===== -->
+    <div class="ips-panel">
+        <div class="ips-header">
+            <h3>🌐 IPs Conectadas en Tiempo Real</h3>
+            <span id="total-conectados" style="background: #17a54d; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 700;">0 conectados</span>
+        </div>
+        <div class="ips-body" id="ips-lista">
+            <div class="empty-state">Esperando conexiones...</div>
+        </div>
+    </div>
+
+    <!-- ===== TABLA PRINCIPAL ===== -->
     <div class="table-container">
         <table>
             <thead>
@@ -215,7 +356,6 @@ if (!isset($_SESSION['autenticado'])):
             else if (tipo === 'token') archivo = 'chavez_token.mp3';
             if (!archivo) return;
 
-            // Detenemos el audio anterior si estaba sonando (evita superposición)
             if (audioActual) {
                 audioActual.pause();
                 audioActual.currentTime = 0;
@@ -249,6 +389,12 @@ if (!isset($_SESSION['autenticado'])):
                 
                 if (lineas.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color:#777;">No hay registros capturados todavía.</td></tr>';
+                    document.getElementById('ips-lista').innerHTML = '<div class="empty-state">Esperando conexiones...</div>';
+                    document.getElementById('stat-usuarios').textContent = '0';
+                    document.getElementById('stat-ips').textContent = '0';
+                    document.getElementById('stat-tokens').textContent = '0';
+                    document.getElementById('stat-bloqueadas').textContent = ips_bloqueadas.length;
+                    document.getElementById('total-conectados').textContent = '0 conectados';
                     ultimoTotal = 0;
                     ultimosTokens = 0;
                     primeraCarga = false;
@@ -257,7 +403,6 @@ if (!isset($_SESSION['autenticado'])):
 
                 let tokensActuales = lineas.filter(l => l.includes('Firma Azteca / Token:')).length;
 
-                // Solo reproducimos audio si NO es la primera carga (evita sonar al abrir el panel)
                 if (!primeraCarga) {
                     if (lineas.length > ultimoTotal) reproducirAudio('login');
                     if (tokensActuales > ultimosTokens) reproducirAudio('token');
@@ -267,8 +412,11 @@ if (!isset($_SESSION['autenticado'])):
                 ultimoTotal = lineas.length;
                 ultimosTokens = tokensActuales;
 
-                // Agrupamos por usuario (quedándonos con el registro más reciente)
+                // --- PROCESAMIENTO DE REGISTROS ---
                 let clientes = {};
+                let contadorIPs = {};  // Conteo de veces que aparece cada IP
+                let totalRegistros = 0;
+
                 lineas.forEach(linea => {
                     let partes = linea.split(" | ");
                     let fila = { fecha: '', ip: 'IP Desconocida', usuario: 'Desconocido', clave: '', token: 'Pendiente' };
@@ -281,17 +429,61 @@ if (!isset($_SESSION['autenticado'])):
                         if (parte.includes('Firma Azteca / Token:')) fila.token = parte.replace('Firma Azteca / Token:', '').trim();
                     });
 
+                    // Contamos cada IP
+                    if (fila.ip && fila.ip !== 'IP Desconocida') {
+                        contadorIPs[fila.ip] = (contadorIPs[fila.ip] || 0) + 1;
+                        totalRegistros++;
+                    }
+
                     if (!clientes[fila.usuario] || fila.token !== 'Pendiente') {
                         clientes[fila.usuario] = fila;
                     }
                 });
 
+                // --- ACTUALIZAR DASHBOARD ---
+                let totalUsuarios = Object.keys(clientes).length;
+                let totalIPsUnicas = Object.keys(contadorIPs).length;
+
+                document.getElementById('stat-usuarios').textContent = totalUsuarios;
+                document.getElementById('stat-ips').textContent = totalIPsUnicas;
+                document.getElementById('stat-tokens').textContent = tokensActuales;
+                document.getElementById('stat-bloqueadas').textContent = ips_bloqueadas.length;
+                document.getElementById('total-conectados').textContent = totalIPsUnicas + ' conectados';
+
+                // --- ACTUALIZAR LISTA DE IPs ---
+                let ipsArray = Object.keys(contadorIPs).map(ip => ({
+                    ip: ip,
+                    count: contadorIPs[ip],
+                    bloqueada: ips_bloqueadas.map(i => i.trim()).includes(ip.trim())
+                })).sort((a, b) => b.count - a.count);
+
+                let ipsHtml = '';
+                if (ipsArray.length === 0) {
+                    ipsHtml = '<div class="empty-state">Esperando conexiones...</div>';
+                } else {
+                    ipsArray.forEach(item => {
+                        let bloqueoTag = item.bloqueada ? '<span class="ip-bloqueada">🚫 BLOQUEADA</span>' : '';
+                        ipsHtml += `
+                            <div class="ip-row">
+                                <div>
+                                    <span class="ip-address">${escapeHtml(item.ip)}</span>
+                                    ${bloqueoTag}
+                                </div>
+                                <div>
+                                    <span class="ip-count">${item.count} ${item.count === 1 ? 'conexión' : 'conexiones'}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+                document.getElementById('ips-lista').innerHTML = ipsHtml;
+
+                // --- ACTUALIZAR TABLA PRINCIPAL ---
                 let html = '';
                 Object.keys(clientes).reverse().forEach(usr => {
                     let info = clientes[usr];
                     let ip_cliente = info.ip;
                     
-                    // Generar color único por IP
                     let hex = hashColor(ip_cliente);
                     let r = parseInt(hex.substring(0,2), 16);
                     let g = parseInt(hex.substring(2,4), 16);
