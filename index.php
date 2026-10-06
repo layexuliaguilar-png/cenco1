@@ -89,7 +89,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             flex-shrink: 0;
         }
 
-        /* --- TÍTULO EN UNA LÍNEA --- */
+        /* --- TÍTULO --- */
         .left-panel h1 { 
             font-size: 22px;
             margin-bottom: 22px;
@@ -135,7 +135,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
         .form-group { margin-bottom: 18px; position: relative; }
         
-        /* --- LABEL ROW: Etiqueta izquierda + Enlace derecha --- */
+        /* --- LABEL ROW --- */
         .label-row {
             display: flex;
             justify-content: space-between;
@@ -184,7 +184,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
         .form-group input:focus { border-color: var(--accent-teal); }
 
-        /* Input de contraseña con ícono de candado */
         .password-input {
             padding-left: 40px;
         }
@@ -200,20 +199,30 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             pointer-events: none;
         }
 
-        /* "Mostrar contraseña" DEBAJO del input */
+        /* --- TOGGLE PASSWORD CORREGIDO (ÍCONO MÁS GRANDE) --- */
         .toggle-password {
             display: flex;
             align-items: center;
             justify-content: flex-end;
-            gap: 5px;
+            gap: 6px;
             margin-top: 8px;
-            font-size: 12px;
+            font-size: 13px;        /* Aumentado de 12px a 13px */
             color: var(--accent-teal);
             cursor: pointer;
             font-weight: 500;
             user-select: none;
+            transition: color 0.2s;
         }
-        .toggle-password:hover { text-decoration: underline; }
+        .toggle-password:hover { 
+            color: var(--accent-teal-hover);
+            text-decoration: underline; 
+        }
+
+        .toggle-password svg {
+            width: 18px;      /* Aumentado de 14px a 18px */
+            height: 18px;
+            flex-shrink: 0;
+        }
 
         /* --- BOTONES --- */
         .buttons-container {
@@ -235,7 +244,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             transition: all 0.3s;
         }
 
-        /* Regístrese más ancho que Ingresar */
         .btn-register {
             flex: 1.15;
             background: var(--accent-teal);
@@ -252,15 +260,54 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- SELLO NORTON CENTRADO --- */
+        /* --- SELLO NORTON GRANDE Y CENTRADO --- */
         .trust-badges {
-            margin-top: 32px;
+            margin-top: 30px;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 10px;
-            font-size: 12px;
-            color: var(--text-secondary);
+        }
+
+        /* Contenedor visual del sello Norton */
+        .norton-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 0;
+        }
+
+        .norton-check {
+            width: 38px;      /* Aumentado para más presencia */
+            height: 38px;
+            flex-shrink: 0;
+        }
+
+        .norton-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .norton-text .norton-name {
+            font-size: 15px;      /* Nombre "Norton" más grande */
+            font-weight: 700;
+            color: #000000;
+            letter-spacing: -0.3px;
+        }
+
+        .norton-text .norton-secured {
+            font-size: 9px;
+            font-weight: 600;
+            color: #000000;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .norton-text .norton-powered {
+            font-size: 8px;
+            color: #666666;
+            margin-top: 1px;
         }
 
         /* --- REDES SOCIALES CON COLORES --- */
@@ -290,13 +337,13 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         .social-instagram { background: linear-gradient(45deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%); }
         .social-email { background: #EA4335; }
 
-        /* --- PANEL DERECHO (IMAGEN COMPLETA) --- */
+        /* --- PANEL DERECHO --- */
         .right-panel {
             flex: 1;
             background-color: var(--bg-right);
             background-image: url('assets/img/logo1.jpeg');
             background-size: cover;
-            background-position: right center; /* Prioriza el lado derecho para no cortar "Nueva Visa" */
+            background-position: right center;
             background-repeat: no-repeat;
             position: relative;
         }
@@ -374,9 +421,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                     </svg>
                     <input type="password" id="contrasena" name="contrasena" class="password-input" autocomplete="off" required>
                 </div>
-                <!-- Mostrar contraseña DEBAJO del input -->
+                <!-- Mostrar contraseña CON ÍCONO MÁS GRANDE -->
                 <div class="toggle-password" onclick="togglePassword()">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                         <circle cx="12" cy="12" r="3"></circle>
                     </svg>
@@ -395,10 +442,20 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
         </form>
 
-        <!-- SELLO NORTON -->
+        <!-- SELLO NORTON GRANDE (Rediseñado) -->
         <div class="trust-badges">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f0b90b" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="#f0b90b" fill-opacity="0.2"></path></svg>
-            <span>Norton Secured <br><small>powered by VeriSign</small></span>
+            <div class="norton-badge">
+                <!-- Círculo amarillo con check negro (Logo Norton) -->
+                <svg class="norton-check" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="48" fill="#FFCC00" stroke="#000000" stroke-width="2"/>
+                    <path d="M25 50 L42 67 L75 34" fill="none" stroke="#000000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <div class="norton-text">
+                    <span class="norton-name">Norton</span>
+                    <span class="norton-secured">SECURED</span>
+                    <span class="norton-powered">powered by VeriSign</span>
+                </div>
+            </div>
         </div>
 
         <!-- REDES SOCIALES CON COLORES -->
