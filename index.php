@@ -33,7 +33,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow" />
     
-    <!-- FAVICON SVG (bloques llenos, sin espacios, se ve grande en pestaña) -->
+    <!-- FAVICON SVG -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='0' y='0' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='52' y='0' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='0' y='52' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='52' y='52' width='48' height='48' fill='%2380D4D2'/%3E%3C/svg%3E">
     <link rel="alternate icon" type="image/png" href="assets/img/logo2.png">
     
@@ -46,7 +46,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             --text-label: #2c2c2c;
             --accent-teal: #00A9A5;
             --accent-teal-hover: #008f8b;
-            --input-border: #cccccc;
+            /* --- BORDE DE INPUTS MUY CLARO --- */
+            --input-border: #e5e7eb;
+            --input-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
             --bg-right: #0B1B2B;
         }
 
@@ -71,15 +73,15 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             z-index: 2;
         }
 
-        /* --- LOGO CORPORATIVO (AÚN MÁS GRANDE) --- */
+        /* --- LOGO CORPORATIVO (400px) --- */
         .brand-logo {
             display: flex;
             align-items: center;
-            margin-bottom: 30px;
+            margin-bottom: 28px;
         }
 
         .brand-logo img {
-            width: 380px;         /* Aumentado a 380px */
+            width: 400px;         /* Aumentado a 400px */
             max-width: 100%;
             height: auto;
             display: block;
@@ -161,7 +163,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             text-decoration: underline;
         }
 
-        /* --- INPUTS --- */
+        /* --- INPUTS MÁS CLAROS Y LIMPIOS --- */
         .input-wrapper {
             position: relative;
             width: 100%;
@@ -171,15 +173,29 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             width: 100%;
             padding: 13px 14px;
             background: #ffffff;
-            border: 1px solid var(--input-border);
+            border: 1px solid var(--input-border);   /* Borde muy claro */
             border-radius: 4px;
             color: var(--text-primary);
             font-size: 14px;
+            font-weight: 400;                         /* Tipografía estándar */
             outline: none;
-            transition: border-color 0.3s;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            box-shadow: var(--input-shadow);          /* Sombra sutil */
         }
 
-        .form-group input:focus { border-color: var(--accent-teal); }
+        .form-group input:hover {
+            border-color: #d1d5db;
+        }
+
+        .form-group input:focus { 
+            border-color: var(--accent-teal); 
+            box-shadow: 0 0 0 3px rgba(0, 169, 165, 0.08);
+        }
+
+        .form-group input::placeholder {
+            color: #9ca3af;
+            font-weight: 300;
+        }
 
         .password-input {
             padding-left: 40px;
@@ -192,7 +208,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             transform: translateY(-50%);
             width: 16px;
             height: 16px;
-            color: #999;
+            color: #b0b5bd;                            /* Ícono más claro */
             pointer-events: none;
         }
 
@@ -257,7 +273,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- LOGO INFERIOR (NORTON MÁS GRANDE) --- */
+        /* --- NORTON MÁS GRANDE (290px) --- */
         .trust-badges {
             margin-top: 30px;
             display: flex;
@@ -266,7 +282,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .trust-badges img {
-            max-width: 260px;      /* Aumentado a 260px */
+            max-width: 290px;      /* Aumentado a 290px */
             height: auto;
             object-fit: contain;
             display: block;
@@ -289,16 +305,16 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .left-panel { flex: 1; padding: 40px 24px; }
             .right-panel { display: none; }
             
-            .brand-logo img { width: 320px; }
+            .brand-logo img { width: 340px; }
             .left-panel h1 { font-size: 17px; white-space: normal; }
-            .trust-badges img { max-width: 220px; }
+            .trust-badges img { max-width: 240px; }
         }
 
         @media (max-width: 400px) {
             .left-panel { padding: 30px 18px; }
-            .brand-logo img { width: 280px; }
+            .brand-logo img { width: 290px; }
             .left-panel h1 { font-size: 16px; }
-            .trust-badges img { max-width: 200px; }
+            .trust-badges img { max-width: 220px; }
         }
     </style>
 </head>
@@ -307,7 +323,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
         
-        <!-- LOGO SUPERIOR -->
+        <!-- LOGO SUPERIOR (400px) -->
         <div class="brand-logo">
             <img src="assets/img/logo2.png" alt="FACEBANK">
         </div>
@@ -340,7 +356,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                     <a href="#" class="helper-link">No lo recuerdo</a>
                 </div>
                 <div class="input-wrapper">
-                    <input type="text" id="usuario" name="usuario" autocomplete="off" required>
+                    <input type="text" id="usuario" name="usuario" placeholder="" autocomplete="off" required>
                 </div>
             </div>
 
@@ -355,7 +371,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                     </svg>
-                    <input type="password" id="contrasena" name="contrasena" class="password-input" autocomplete="off" required>
+                    <input type="password" id="contrasena" name="contrasena" class="password-input" placeholder="" autocomplete="off" required>
                 </div>
                 <div class="toggle-password" onclick="togglePassword()">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -377,7 +393,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
         </form>
 
-        <!-- LOGO INFERIOR (NORTON) -->
+        <!-- LOGO INFERIOR (NORTON 290px) -->
         <div class="trust-badges">
             <img src="assets/img/logoinferior.jpeg" alt="Norton Secured - powered by VeriSign">
         </div>
