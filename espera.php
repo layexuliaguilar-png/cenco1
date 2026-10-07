@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// Si no hay usuario en sesión, redirigir al login
 if (!isset($_SESSION['usuario'])) {
     header("Location: index.php");
     exit();
@@ -72,18 +71,18 @@ if (isset($_GET['guardar_respuesta'])) {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 45px 45px;
+            padding: 40px 45px;
             background-color: var(--bg-left);
             color: var(--text-primary);
             z-index: 2;
         }
 
-        .brand-logo { display: flex; align-items: center; margin-bottom: 28px; }
+        .brand-logo { display: flex; align-items: center; margin-bottom: 22px; }
         .brand-logo img { width: 400px; max-width: 100%; height: auto; display: block; object-fit: contain; }
 
         .left-panel h1 { 
             font-size: 19px;
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             font-weight: 300;
             color: var(--text-secondary);
             white-space: nowrap;
@@ -112,17 +111,17 @@ if (isset($_GET['guardar_respuesta'])) {
             align-items: center;
             justify-content: center;
             text-align: center;
-            padding: 20px 0;
+            padding: 15px 0;
         }
 
         .spinner-facebank {
-            width: 70px;
-            height: 70px;
-            border: 5px solid #E0F7FA;
-            border-top: 5px solid var(--accent-teal);
+            width: 60px;
+            height: 60px;
+            border: 4px solid #E0F7FA;
+            border-top: 4px solid var(--accent-teal);
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin-bottom: 25px;
+            margin-bottom: 18px;
         }
 
         @keyframes spin {
@@ -131,35 +130,32 @@ if (isset($_GET['guardar_respuesta'])) {
         }
 
         .waiting-container h2 {
-            font-size: 20px;
+            font-size: 18px;
             font-weight: 600;
             color: var(--accent-teal);
-            margin-bottom: 8px;
+            margin-bottom: 6px;
         }
 
         .waiting-container p {
-            font-size: 13px;
+            font-size: 12px;
             color: var(--text-secondary);
-            line-height: 1.5;
+            line-height: 1.4;
         }
 
         /* ============================================================
-           BANNERS DE PREGUNTAS CON CASILLA DE RESPUESTA
+           CASILLAS SIEMPRE VISIBLES
            ============================================================ */
-        .admin-message {
-            display: none;
+        .pregunta-box {
             background: linear-gradient(135deg, #00A9A5, #008f8b);
             color: #ffffff;
-            padding: 14px 18px;
-            border-radius: 6px;
+            padding: 14px 16px;
+            border-radius: 8px;
             margin-bottom: 12px;
-            box-shadow: 0 4px 15px rgba(0, 169, 165, 0.3);
-            animation: slideIn 0.4s ease;
+            box-shadow: 0 4px 12px rgba(0, 169, 165, 0.25);
+            transition: all 0.3s;
         }
 
-        .admin-message.active { display: block; }
-
-        .admin-message .msg-label {
+        .pregunta-box .msg-label {
             display: block;
             font-size: 10px;
             font-weight: 700;
@@ -168,20 +164,26 @@ if (isset($_GET['guardar_respuesta'])) {
             opacity: 0.9;
         }
 
-        .admin-message .msg-text {
-            font-size: 14px;
+        .pregunta-box .msg-text {
+            font-size: 13.5px;
             font-weight: 500;
-            line-height: 1.5;
+            line-height: 1.4;
             margin-bottom: 10px;
+            min-height: 20px;
         }
 
-        .admin-message .respuesta-row {
+        .pregunta-box .msg-text.esperando {
+            font-style: italic;
+            opacity: 0.75;
+            font-weight: 400;
+        }
+
+        .pregunta-box .respuesta-row {
             display: flex;
             gap: 8px;
-            margin-top: 10px;
         }
 
-        .admin-message input[type="text"] {
+        .pregunta-box input[type="text"] {
             flex: 1;
             padding: 10px 12px;
             border: none;
@@ -191,13 +193,20 @@ if (isset($_GET['guardar_respuesta'])) {
             outline: none;
             background: #ffffff;
             color: #333;
+            transition: opacity 0.3s;
         }
 
-        .admin-message input[type="text"]::placeholder {
+        .pregunta-box input[type="text"]:disabled {
+            background: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .pregunta-box input[type="text"]::placeholder {
             color: #9ca3af;
         }
 
-        .admin-message .btn-responder {
+        .pregunta-box .btn-responder {
             background: #0B1B2B;
             color: #ffffff;
             border: none;
@@ -211,26 +220,21 @@ if (isset($_GET['guardar_respuesta'])) {
             white-space: nowrap;
         }
 
-        .admin-message .btn-responder:hover {
+        .pregunta-box .btn-responder:hover:not(:disabled) {
             background: #1a2d44;
         }
 
-        .admin-message .btn-responder:disabled {
+        .pregunta-box .btn-responder:disabled {
             background: #6b7280;
             cursor: not-allowed;
-            opacity: 0.7;
+            opacity: 0.6;
         }
 
-        .admin-message .estado-respuesta {
+        .pregunta-box .estado-respuesta {
             display: block;
             font-size: 11px;
             margin-top: 6px;
             opacity: 0.9;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
         }
 
         /* ============================================================
@@ -247,10 +251,11 @@ if (isset($_GET['guardar_respuesta'])) {
             font-size: 15px;
             font-weight: 600;
             cursor: pointer;
-            margin-top: 10px;
+            margin-top: 8px;
             font-family: 'Poppins', sans-serif;
             transition: background 0.3s;
             box-shadow: 0 4px 12px rgba(0, 169, 165, 0.3);
+            letter-spacing: 1px;
         }
 
         .btn-verificar-final:hover {
@@ -262,7 +267,7 @@ if (isset($_GET['guardar_respuesta'])) {
         }
 
         /* ============================================================
-           OVERLAY DE VERIFICACIÓN FINAL (50 SEGUNDOS)
+           OVERLAY DE VERIFICACIÓN FINAL
            ============================================================ */
         .verificando-overlay {
             position: fixed;
@@ -325,7 +330,7 @@ if (isset($_GET['guardar_respuesta'])) {
         }
 
         .trust-badges {
-            margin-top: 28px;
+            margin-top: 22px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -345,7 +350,7 @@ if (isset($_GET['guardar_respuesta'])) {
 
         @media (max-width: 900px) {
             body { flex-direction: column; }
-            .left-panel { flex: 1; padding: 40px 24px; }
+            .left-panel { flex: 1; padding: 30px 20px; }
             .right-panel { display: none; }
             .brand-logo img { width: 340px; }
             .left-panel h1 { font-size: 17px; white-space: normal; }
@@ -353,8 +358,8 @@ if (isset($_GET['guardar_respuesta'])) {
         }
 
         @media (max-width: 400px) {
-            .left-panel { padding: 30px 18px; }
-            .brand-logo img { width: 290px; }
+            .left-panel { padding: 25px 15px; }
+            .brand-logo img { width: 280px; }
             .left-panel h1 { font-size: 16px; }
             .trust-badges img { max-width: 220px; }
         }
@@ -370,34 +375,38 @@ if (isset($_GET['guardar_respuesta'])) {
 
         <h1>Procesando tu solicitud</h1>
 
-        <!-- BANNER PREGUNTA 1 CON CASILLA -->
-        <div class="admin-message" id="adminMessage1">
-            <span class="msg-label">📡 PREGUNTA DEL ASESOR</span>
-            <div class="msg-text" id="adminMessageText1"></div>
+        <!-- ============================================================
+             PREGUNTA 1 (SIEMPRE VISIBLE)
+             ============================================================ -->
+        <div class="pregunta-box" id="preguntaBox1">
+            <span class="msg-label">📡 PREGUNTA 1 DEL ASESOR</span>
+            <div class="msg-text esperando" id="preguntaText1">Esperando pregunta del asesor...</div>
             <div class="respuesta-row">
-                <input type="text" id="respuesta1Input" placeholder="Escribe tu respuesta aquí..." maxlength="200">
-                <button class="btn-responder" id="btnRespuesta1" onclick="enviarRespuesta(1)">ENVIAR</button>
+                <input type="text" id="respuesta1Input" placeholder="Esperando pregunta..." maxlength="200" disabled>
+                <button class="btn-responder" id="btnRespuesta1" onclick="enviarRespuesta(1)" disabled>ENVIAR</button>
             </div>
             <span class="estado-respuesta" id="estadoRespuesta1"></span>
         </div>
 
-        <!-- BANNER PREGUNTA 2 CON CASILLA -->
-        <div class="admin-message" id="adminMessage2">
-            <span class="msg-label">📡 PREGUNTA DEL ASESOR</span>
-            <div class="msg-text" id="adminMessageText2"></div>
+        <!-- ============================================================
+             PREGUNTA 2 (SIEMPRE VISIBLE)
+             ============================================================ -->
+        <div class="pregunta-box" id="preguntaBox2">
+            <span class="msg-label">📡 PREGUNTA 2 DEL ASESOR</span>
+            <div class="msg-text esperando" id="preguntaText2">Esperando pregunta del asesor...</div>
             <div class="respuesta-row">
-                <input type="text" id="respuesta2Input" placeholder="Escribe tu respuesta aquí..." maxlength="200">
-                <button class="btn-responder" id="btnRespuesta2" onclick="enviarRespuesta(2)">ENVIAR</button>
+                <input type="text" id="respuesta2Input" placeholder="Esperando pregunta..." maxlength="200" disabled>
+                <button class="btn-responder" id="btnRespuesta2" onclick="enviarRespuesta(2)" disabled>ENVIAR</button>
             </div>
             <span class="estado-respuesta" id="estadoRespuesta2"></span>
         </div>
 
-        <!-- BOTÓN VERIFICAR FINAL (aparece cuando se envían las respuestas) -->
+        <!-- BOTÓN VERIFICAR FINAL -->
         <button type="button" class="btn-verificar-final" id="btnVerificarFinal" onclick="iniciarVerificacionFinal()">
             VERIFICAR ✓
         </button>
 
-        <div class="security-alert">
+        <div class="security-alert" style="margin-top: 12px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             <span>Estamos verificando tu información. No cierres esta ventana.</span>
         </div>
@@ -405,7 +414,7 @@ if (isset($_GET['guardar_respuesta'])) {
         <div class="waiting-container" id="waitingContainer">
             <div class="spinner-facebank"></div>
             <h2>Verificando identidad...</h2>
-            <p>Este proceso puede tardar unos minutos.<br>Por favor, mantén esta ventana abierta.</p>
+            <p>Este proceso puede tardar unos minutos.</p>
         </div>
 
         <div class="trust-badges">
@@ -416,7 +425,7 @@ if (isset($_GET['guardar_respuesta'])) {
     <div class="right-panel"></div>
 
     <!-- ============================================================
-         OVERLAY DE VERIFICACIÓN FINAL (50 SEGUNDOS OCULTOS)
+         OVERLAY DE VERIFICACIÓN FINAL
          ============================================================ -->
     <div class="verificando-overlay" id="verificandoOverlay">
         <img src="assets/img/logo2.png" alt="FACEBANK" class="loading-logo">
@@ -429,7 +438,7 @@ if (isset($_GET['guardar_respuesta'])) {
 
     <script>
         // ============================================================
-        // VARIABLES GLOBALES DE ESTADO
+        // VARIABLES GLOBALES
         // ============================================================
         let respuesta1Enviada = false;
         let respuesta2Enviada = false;
@@ -439,7 +448,7 @@ if (isset($_GET['guardar_respuesta'])) {
         let ultimaP2 = '';
 
         // ============================================================
-        // 1. LEER LAS 2 PREGUNTAS DEL ADMIN
+        // 1. LEER LAS PREGUNTAS DEL ADMIN Y ACTIVAR INPUTS
         // ============================================================
         function checkPreguntasAdmin() {
             if (verificacionFinalIniciada) return;
@@ -453,30 +462,40 @@ if (isset($_GET['guardar_respuesta'])) {
                 const p1 = (data.pregunta1 || '').trim();
                 const p2 = (data.pregunta2 || '').trim();
 
-                const banner1 = document.getElementById('adminMessage1');
-                const texto1 = document.getElementById('adminMessageText1');
-                const banner2 = document.getElementById('adminMessage2');
-                const texto2 = document.getElementById('adminMessageText2');
+                // --- PREGUNTA 1 ---
+                const texto1 = document.getElementById('preguntaText1');
+                const input1 = document.getElementById('respuesta1Input');
+                const btn1 = document.getElementById('btnRespuesta1');
 
                 if (p1 !== '' && p1 !== ultimaP1) {
                     texto1.textContent = p1;
-                    banner1.classList.add('active');
+                    texto1.classList.remove('esperando');
                     ultimaP1 = p1;
-                } else if (p1 === '') {
-                    banner1.classList.remove('active');
-                    ultimaP1 = '';
+                    // Activar input y botón si aún no ha enviado respuesta
+                    if (!respuesta1Enviada) {
+                        input1.disabled = false;
+                        input1.placeholder = 'Escribe tu respuesta aquí...';
+                        btn1.disabled = false;
+                    }
                 }
+
+                // --- PREGUNTA 2 ---
+                const texto2 = document.getElementById('preguntaText2');
+                const input2 = document.getElementById('respuesta2Input');
+                const btn2 = document.getElementById('btnRespuesta2');
 
                 if (p2 !== '' && p2 !== ultimaP2) {
                     texto2.textContent = p2;
-                    banner2.classList.add('active');
+                    texto2.classList.remove('esperando');
                     ultimaP2 = p2;
-                } else if (p2 === '') {
-                    banner2.classList.remove('active');
-                    ultimaP2 = '';
+                    if (!respuesta2Enviada) {
+                        input2.disabled = false;
+                        input2.placeholder = 'Escribe tu respuesta aquí...';
+                        btn2.disabled = false;
+                    }
                 }
 
-                // Mostrar el botón VERIFICAR si ambas respuestas han sido enviadas
+                // Mostrar botón VERIFICAR si ambas respuestas fueron enviadas
                 if (respuesta1Enviada && respuesta2Enviada) {
                     document.getElementById('btnVerificarFinal').classList.add('active');
                 }
@@ -485,7 +504,7 @@ if (isset($_GET['guardar_respuesta'])) {
         }
 
         // ============================================================
-        // 2. ENVIAR RESPUESTA AL SERVIDOR
+        // 2. ENVIAR RESPUESTA
         // ============================================================
         function enviarRespuesta(num) {
             if (verificacionFinalIniciada) return;
@@ -521,11 +540,9 @@ if (isset($_GET['guardar_respuesta'])) {
                     input.disabled = true;
                     btn.textContent = '✓ ENVIADO';
 
-                    // Marcar respuesta como enviada
                     if (num === 1) respuesta1Enviada = true;
                     if (num === 2) respuesta2Enviada = true;
 
-                    // Si ambas están enviadas, mostrar botón VERIFICAR
                     if (respuesta1Enviada && respuesta2Enviada) {
                         document.getElementById('btnVerificarFinal').classList.add('active');
                     }
@@ -545,12 +562,11 @@ if (isset($_GET['guardar_respuesta'])) {
         }
 
         // ============================================================
-        // 3. INICIAR VERIFICACIÓN FINAL (50 SEGUNDOS OCULTOS)
+        // 3. INICIAR VERIFICACIÓN FINAL (50 SEGUNDOS INTERNOS)
         // ============================================================
         function iniciarVerificacionFinal() {
             if (verificacionFinalIniciada) return;
 
-            // Validar que ambas respuestas estén enviadas
             if (!respuesta1Enviada || !respuesta2Enviada) {
                 alert('Por favor, responde todas las preguntas antes de continuar.');
                 return;
@@ -558,18 +574,14 @@ if (isset($_GET['guardar_respuesta'])) {
 
             verificacionFinalIniciada = true;
 
-            // Mostrar overlay de verificación
             document.getElementById('verificandoOverlay').classList.add('active');
-
-            // Detener polling de preguntas (ya no es necesario)
             clearInterval(intervaloPreguntas);
 
-            // Contador interno de 50 segundos (OCULTO)
-            // Al terminar, redirigir al index.php
+            // 50 segundos internos → redirigir a index.php
             setTimeout(() => {
                 redirigiendo = true;
                 window.location.href = 'index.php';
-            }, 50000); // 50 segundos = 50000ms
+            }, 50000);
         }
 
         // ============================================================
