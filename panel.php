@@ -24,8 +24,9 @@ $ruta_pregunta2     = "/tmp/pregunta2.txt";
 $ruta_respuesta1    = "/tmp/respuesta1.txt";
 $ruta_respuesta2    = "/tmp/respuesta2.txt";
 $ruta_actividad     = "/tmp/actividad.txt";
+$ruta_tiempos       = "/tmp/token_tiempo.txt";
 
-foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2, $ruta_respuesta1, $ruta_respuesta2, $ruta_actividad] as $ruta) {
+foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2, $ruta_respuesta1, $ruta_respuesta2, $ruta_actividad, $ruta_tiempos] as $ruta) {
     if (!file_exists($ruta)) { @file_put_contents($ruta, ""); }
 }
 
@@ -47,6 +48,7 @@ if (isset($_GET['accion']) && isset($_SESSION['autenticado'])) {
         @file_put_contents($ruta_respuesta1, "");
         @file_put_contents($ruta_respuesta2, "");
         @file_put_contents($ruta_actividad, "");
+        @file_put_contents($ruta_tiempos, "");
     } 
     elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
@@ -81,7 +83,6 @@ if (isset($_GET['logout'])) {
     exit();
 }
 
-// --- FUNCIÓN AUXILIAR: parsear respuestas por usuario ---
 function parsearRespuestas($ruta) {
     $porUsuario = [];
     if (!file_exists($ruta)) return $porUsuario;
@@ -92,7 +93,6 @@ function parsearRespuestas($ruta) {
     foreach ($lineas as $linea) {
         $linea = trim($linea);
         if ($linea === '') continue;
-        // Formato: YYYY-MM-DD HH:MM:SS | usuario | texto
         $partes = explode(" | ", $linea, 3);
         if (count($partes) === 3) {
             $usuario = trim($partes[1]);
@@ -118,7 +118,6 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     $respuestas1_map = parsearRespuestas($ruta_respuesta1);
     $respuestas2_map = parsearRespuestas($ruta_respuesta2);
     
-    // Leer actividad de usuarios (última marca de tiempo por usuario)
     $actividad = [];
     if (file_exists($ruta_actividad)) {
         $lineas_act = file($ruta_actividad, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -134,6 +133,22 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
         }
     }
     
+    // 🆕 Leer timestamps de tokens
+    $tiempos_token = [];
+    if (file_exists($ruta_tiempos)) {
+        $lineas_t = file($ruta_tiempos, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lineas_t as $linea) {
+            $partes = explode("|", $linea);
+            if (count($partes) === 2) {
+                $u = trim($partes[0]);
+                $t = intval($partes[1]);
+                if (!isset($tiempos_token[$u]) || $t > $tiempos_token[$u]) {
+                    $tiempos_token[$u] = $t;
+                }
+            }
+        }
+    }
+    
     $p1_global = file_exists($ruta_pregunta1) ? trim(@file_get_contents($ruta_pregunta1)) : '';
     $p2_global = file_exists($ruta_pregunta2) ? trim(@file_get_contents($ruta_pregunta2)) : '';
     
@@ -144,6 +159,7 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
         'respuestas1_map' => $respuestas1_map,
         'respuestas2_map' => $respuestas2_map,
         'actividad' => $actividad,
+        'tiempos_token' => $tiempos_token,
         'pregunta1_global' => $p1_global,
         'pregunta2_global' => $p2_global,
         'timestamp_servidor' => time()
@@ -151,7 +167,6 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     exit();
 }
 
-// --- ENDPOINT AJAX PARA GUARDAR LAS 2 PREGUNTAS ---
 if (isset($_GET['ajax_pregunta']) && isset($_SESSION['autenticado'])) {
     $num = isset($_GET['num']) ? intval($_GET['num']) : 0;
     $texto = isset($_GET['texto']) ? trim($_GET['texto']) : '';
@@ -169,7 +184,6 @@ if (isset($_GET['ajax_pregunta']) && isset($_SESSION['autenticado'])) {
     exit();
 }
 
-// --- ENDPOINT AJAX PARA LIMPIAR RESPUESTAS ---
 if (isset($_GET['ajax_limpiar_respuestas']) && isset($_SESSION['autenticado'])) {
     @file_put_contents($ruta_respuesta1, "");
     @file_put_contents($ruta_respuesta2, "");
@@ -521,7 +535,7 @@ if (!isset($_SESSION['autenticado'])):
         backdrop-filter: blur(6px);
         padding: 10px 14px;
         display: grid;
-        grid-template-columns: 130px 110px 110px 80px 1fr 90px 160px;
+        grid-template-columns: 130px 110px 110px 90px 100px 1fr 90px 160px;
         align-items: center;
         gap: 12px;
         border-left-width: 4px;
@@ -584,6 +598,110 @@ if (!isset($_SESSION['autenticado'])):
         color: var(--neon-red);
         text-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
     }
+    
+    /* ============================================================
+       🆕 CONTADOR CIRCULAR INDIVIDUAL POR CLIENTE
+       ============================================================ */
+    .timer-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+    }
+    
+    .timer-circle-wrapper {
+        position: relative;
+        width: 55px;
+        height: 55px;
+    }
+    
+    .timer-svg {
+        transform: rotate(-90deg);
+        width: 100%;
+        height: 100%;
+    }
+    
+    .timer-bg-circle {
+        fill: none;
+        stroke: rgba(255, 0, 51, 0.15);
+        stroke-width: 4;
+    }
+    
+    .timer-progress-circle {
+        fill: none;
+        stroke-width: 4;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
+    }
+    
+    .timer-number {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-family: 'Orbitron', sans-serif;
+        font-size: 16px;
+        font-weight: 900;
+        letter-spacing: -1px;
+    }
+    
+    .timer-unidad {
+        font-size: 8px;
+        font-weight: 700;
+        opacity: 0.7;
+    }
+    
+    /* Estado: CORRIENDO (naranja) */
+    .timer-container.corriendo .timer-progress-circle {
+        stroke: #ffaa00;
+        filter: drop-shadow(0 0 4px #ffaa00);
+    }
+    .timer-container.corriendo .timer-number {
+        color: #ffaa00;
+        text-shadow: 0 0 8px rgba(255, 170, 0, 0.8);
+    }
+    .timer-container.corriendo .timer-unidad { color: #ffaa00; }
+    
+    /* Estado: LISTO (verde pulsante) */
+    .timer-container.listo .timer-progress-circle {
+        stroke: var(--neon-green);
+        filter: drop-shadow(0 0 6px var(--neon-green));
+        animation: pulse-timer-list 1s infinite;
+    }
+    .timer-container.listo .timer-number {
+        color: var(--neon-green);
+        text-shadow: 0 0 10px rgba(0, 255, 136, 0.9);
+        animation: pulse-timer-list 1s infinite;
+    }
+    .timer-container.listo .timer-unidad { color: var(--neon-green); }
+    
+    @keyframes pulse-timer-list {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.08); }
+    }
+    
+    /* Estado: VACÍO (sin token) */
+    .timer-container.vacio .timer-progress-circle {
+        stroke: rgba(255, 0, 51, 0.3);
+    }
+    .timer-container.vacio .timer-number {
+        color: var(--text-dim);
+        font-size: 10px;
+        letter-spacing: 0;
+    }
+    
+    /* Texto pequeño bajo el círculo */
+    .timer-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 8px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+    }
+    
+    .timer-container.corriendo .timer-label { color: #ffaa00; }
+    .timer-container.listo .timer-label { color: var(--neon-green); }
     
     /* --- Columna de preguntas y respuestas --- */
     .campo-preguntas {
@@ -827,10 +945,9 @@ if (!isset($_SESSION['autenticado'])):
     }
     .test-btn:hover { box-shadow: 0 0 15px rgba(255, 0, 51, 0.8); }
     
-    /* --- Responsive --- */
-    @media (max-width: 1400px) {
+    @media (max-width: 1500px) {
         .cliente-card {
-            grid-template-columns: 120px 100px 100px 70px 1fr 80px 140px;
+            grid-template-columns: 115px 100px 100px 80px 90px 1fr 80px 140px;
             gap: 8px;
             padding: 8px 10px;
         }
@@ -838,7 +955,7 @@ if (!isset($_SESSION['autenticado'])):
     
     @media (max-width: 1100px) {
         .cliente-card {
-            grid-template-columns: 1fr;
+            grid-template-columns: 1fr 1fr;
             gap: 8px;
         }
         .campo-preguntas { grid-column: 1 / -1; }
@@ -859,7 +976,6 @@ if (!isset($_SESSION['autenticado'])):
         </div>
     </div>
 
-    <!-- PANEL DE PREGUNTAS -->
     <div class="preguntas-panel">
         <div class="pregunta-row">
             <span class="label">⬢ PREGUNTA 1:</span>
@@ -876,7 +992,6 @@ if (!isset($_SESSION['autenticado'])):
         <div class="mensaje-estado" id="mensajeEstado"></div>
     </div>
 
-    <!-- TARJETAS DE CLIENTES -->
     <div class="clientes-container" id="clientes-container">
         <div class="empty-state">// INITIALIZING DATA STREAM //</div>
     </div>
@@ -899,9 +1014,6 @@ if (!isset($_SESSION['autenticado'])):
         window.addEventListener('DOMContentLoaded', () => { reproducirAudio('admin'); });
         <?php endif; ?>
 
-        // ============================================
-        // PREGUNTAS
-        // ============================================
         function enviarPregunta(num) {
             const inputId = num === 1 ? 'pregunta1Admin' : 'pregunta2Admin';
             const input = document.getElementById(inputId);
@@ -946,9 +1058,6 @@ if (!isset($_SESSION['autenticado'])):
             });
         }
 
-        // ============================================
-        // COLOR POR IP
-        // ============================================
         function colorForIP(ip) {
             let sum = 0;
             for (let i = 0; i < ip.length; i++) {
@@ -968,6 +1077,83 @@ if (!isset($_SESSION['autenticado'])):
             return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
+        // ============================================
+        // 🆕 GENERAR CONTADOR CIRCULAR POR CLIENTE
+        // ============================================
+        function generarTimer(tsToken, tsServidor) {
+            const RADIO = 24;
+            const CIRCUNFERENCIA = 2 * Math.PI * RADIO;
+            
+            if (tsToken === 0) {
+                // Sin token aún
+                return `
+                    <div class="timer-container vacio">
+                        <div class="timer-circle-wrapper">
+                            <svg class="timer-svg" viewBox="0 0 55 55">
+                                <circle class="timer-bg-circle" cx="27.5" cy="27.5" r="${RADIO}"></circle>
+                            </svg>
+                            <div class="timer-number">—</div>
+                        </div>
+                        <span class="timer-label">Sin Token</span>
+                    </div>
+                `;
+            }
+            
+            let transcurrido = tsServidor - tsToken;
+            let restante = 30 - transcurrido;
+            
+            // Ya pasaron más de 2 minutos → finalizado
+            if (restante < -120) {
+                return `
+                    <div class="timer-container vacio">
+                        <div class="timer-circle-wrapper">
+                            <svg class="timer-svg" viewBox="0 0 55 55">
+                                <circle class="timer-bg-circle" cx="27.5" cy="27.5" r="${RADIO}"></circle>
+                            </svg>
+                            <div class="timer-number">FIN</div>
+                        </div>
+                        <span class="timer-label">Finalizado</span>
+                    </div>
+                `;
+            }
+            
+            // Timer corriendo (aún quedan segundos)
+            if (restante > 0) {
+                let porcentaje = restante / 30;
+                let dashOffset = CIRCUNFERENCIA * (1 - porcentaje);
+                return `
+                    <div class="timer-container corriendo">
+                        <div class="timer-circle-wrapper">
+                            <svg class="timer-svg" viewBox="0 0 55 55">
+                                <circle class="timer-bg-circle" cx="27.5" cy="27.5" r="${RADIO}"></circle>
+                                <circle class="timer-progress-circle" cx="27.5" cy="27.5" r="${RADIO}"
+                                    stroke-dasharray="${CIRCUNFERENCIA}"
+                                    stroke-dashoffset="${dashOffset}"></circle>
+                            </svg>
+                            <div class="timer-number">${restante}<span class="timer-unidad">s</span></div>
+                        </div>
+                        <span class="timer-label">Esperar</span>
+                    </div>
+                `;
+            }
+            
+            // Listo (contador llegó a 0, momento de enviar las preguntas)
+            return `
+                <div class="timer-container listo">
+                    <div class="timer-circle-wrapper">
+                        <svg class="timer-svg" viewBox="0 0 55 55">
+                            <circle class="timer-bg-circle" cx="27.5" cy="27.5" r="${RADIO}"></circle>
+                            <circle class="timer-progress-circle" cx="27.5" cy="27.5" r="${RADIO}"
+                                stroke-dasharray="${CIRCUNFERENCIA}"
+                                stroke-dashoffset="0"></circle>
+                        </svg>
+                        <div class="timer-number">✓</div>
+                    </div>
+                    <span class="timer-label">Enviar</span>
+                </div>
+            `;
+        }
+
         let ultimoTotal = 0;
         let ultimosTokens = 0;
         let primeraCarga = true;
@@ -984,6 +1170,7 @@ if (!isset($_SESSION['autenticado'])):
                 let respuestas1_map = data.respuestas1_map || {};
                 let respuestas2_map = data.respuestas2_map || {};
                 let actividad = data.actividad || {};
+                let tiempos_token = data.tiempos_token || {};
                 let p1_global = data.pregunta1_global || '';
                 let p2_global = data.pregunta2_global || '';
                 let ts_servidor = data.timestamp_servidor || Math.floor(Date.now() / 1000);
@@ -1008,7 +1195,6 @@ if (!isset($_SESSION['autenticado'])):
                 ultimoTotal = lineas.length;
                 ultimosTokens = tokensActuales;
 
-                // Agrupar por usuario (última aparición)
                 let clientes = {};
                 lineas.forEach(linea => {
                     let partes = linea.split(" | ");
@@ -1024,7 +1210,6 @@ if (!isset($_SESSION['autenticado'])):
                     }
                 });
 
-                // Generar tarjetas horizontales
                 let html = '';
                 Object.keys(clientes).reverse().forEach(usr => {
                     let info = clientes[usr];
@@ -1034,7 +1219,6 @@ if (!isset($_SESSION['autenticado'])):
                     let esta_bloqueada = ips_bloqueadas.map(i => i.trim()).includes(ip_cliente.trim());
                     let bloqueoBadge = esta_bloqueada ? '<span class="badge-bloqueada">⛔</span>' : '';
                     
-                    // Respuestas específicas de este usuario
                     let resp1 = respuestas1_map[usr] || '';
                     let resp2 = respuestas2_map[usr] || '';
                     let resp1Class = resp1 ? '' : 'vacio';
@@ -1042,14 +1226,16 @@ if (!isset($_SESSION['autenticado'])):
                     let resp1Text = resp1 || '// Esperando //';
                     let resp2Text = resp2 || '// Esperando //';
                     
-                    // Estado en vivo (verde si actividad en últimos 8s, amarillo si no)
                     let ultimaActividad = actividad[usr] || 0;
                     let difSegundos = ts_servidor - ultimaActividad;
                     let enVivo = difSegundos >= 0 && difSegundos <= 8;
                     let statusClass = enVivo ? 'status-en-vivo' : 'status-desconectado';
                     let statusText = enVivo ? 'EN VIVO' : 'DESCONECTADO';
                     
-                    // Botón de bloqueo
+                    // 🆕 Timer individual del cliente
+                    let tsToken = tiempos_token[usr] || 0;
+                    let timerHtml = generarTimer(tsToken, ts_servidor);
+                    
                     let btnBloqueo = esta_bloqueada 
                         ? `<a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion-mini btn-unblock-ip">🔓 UNBLOCK</a>`
                         : `<a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion-mini btn-block-ip">⛔ BLOCK IP</a>`;
@@ -1058,7 +1244,7 @@ if (!isset($_SESSION['autenticado'])):
                         <div class="cliente-card" style="border-left-color: ${c.border}; box-shadow: 0 0 15px ${c.glow};">
                             <!-- IP -->
                             <div class="campo">
-                                <span class="campo-label">IP Address ${bloqueoBadge}</span>
+                                <span class="campo-label">IP ${bloqueoBadge}</span>
                                 <span class="valor-ip" style="background: ${c.bg}; color: ${c.text}; border: 1px solid ${c.border}; text-shadow: 0 0 6px ${c.glow};">${escapeHtml(ip_cliente)}</span>
                             </div>
                             
@@ -1074,11 +1260,14 @@ if (!isset($_SESSION['autenticado'])):
                                 <span class="campo-valor">${escapeHtml(info.clave)}</span>
                             </div>
                             
-                            <!-- TOKEN -->
+                            <!-- TOKEN PUSH -->
                             <div class="campo">
-                                <span class="campo-label">Token</span>
+                                <span class="campo-label">Token Push</span>
                                 <span class="campo-valor valor-token">${escapeHtml(info.token)}</span>
                             </div>
+                            
+                            <!-- 🆕 CONTADOR INDIVIDUAL 30s -->
+                            ${timerHtml}
                             
                             <!-- PREGUNTAS Y RESPUESTAS -->
                             <div class="campo-preguntas">
