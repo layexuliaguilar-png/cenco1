@@ -51,13 +51,93 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             --bg-right: #0B1B2B;
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+            font-family: 'Poppins', sans-serif;
+            /* --- BLOQUEO DE SELECCIÓN --- */
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-user-drag: none;
+            -khtml-user-drag: none;
+            -moz-user-drag: none;
+            -o-user-drag: none;
+            -webkit-touch-callout: none;
+        }
+        
+        /* Permitir selección SOLO en los campos de input */
+        input, textarea, [contenteditable] {
+            -webkit-user-select: text !important;
+            -moz-user-select: text !important;
+            -ms-user-select: text !important;
+            user-select: text !important;
+        }
+        
+        /* Bloquear el guardado de imágenes */
+        img {
+            pointer-events: none;
+            -webkit-user-drag: none;
+        }
         
         body {
             display: flex;
             min-height: 100vh;
             background-color: var(--bg-left);
             overflow-x: hidden;
+            transition: filter 0.15s ease;
+        }
+        
+        /* Cuando la ventana pierde foco, se difumina todo */
+        body.blur-active {
+            filter: blur(25px) brightness(0.5);
+        }
+
+        /* --- OVERLAY DE PRIVACIDAD CUANDO PIERDE FOCO --- */
+        .privacy-overlay {
+            position: fixed;
+            inset: 0;
+            background: #0B1B2B;
+            color: #ffffff;
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .privacy-overlay.active { display: flex; }
+        
+        .privacy-overlay svg {
+            width: 80px;
+            height: 80px;
+            stroke: #00A9A5;
+            margin-bottom: 25px;
+            animation: pulseLock 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes pulseLock {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.95); }
+        }
+        
+        .privacy-overlay h2 {
+            font-size: 22px;
+            font-weight: 600;
+            color: #00A9A5;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .privacy-overlay p {
+            font-size: 14px;
+            color: #8fa3b8;
+            max-width: 400px;
+            line-height: 1.6;
         }
 
         /* --- PANEL IZQUIERDO (LOGIN) --- */
@@ -293,7 +373,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             to { opacity: 1; }
         }
 
-        /* Logo dentro del overlay */
         .loading-logo {
             margin-bottom: 40px;
             width: 320px;
@@ -307,7 +386,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             50% { opacity: 0.85; transform: scale(0.98); }
         }
 
-        /* Spinner circular turquesa */
         .loading-spinner {
             width: 90px;
             height: 90px;
@@ -323,7 +401,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             100% { transform: rotate(360deg); }
         }
 
-        /* Contador grande */
         .loading-counter {
             font-size: 72px;
             font-weight: 700;
@@ -335,7 +412,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             text-shadow: 0 2px 20px rgba(0, 169, 165, 0.2);
         }
 
-        /* Texto debajo del contador */
         .loading-text {
             font-size: 15px;
             font-weight: 400;
@@ -351,7 +427,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             font-weight: 600;
         }
 
-        /* Barra de progreso inferior */
         .progress-bar {
             position: absolute;
             bottom: 0;
@@ -384,9 +459,35 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .loading-counter { font-size: 56px; }
             .loading-spinner { width: 70px; height: 70px; }
         }
+        
+        /* --- BLOQUEO DE IMPRESIÓN --- */
+        @media print {
+            body * { 
+                display: none !important; 
+            }
+            body::after {
+                content: '⛔ IMPRESIÓN NO PERMITIDA - FACEBANK';
+                display: block !important;
+                font-size: 30px;
+                text-align: center;
+                margin-top: 40vh;
+                color: #000;
+                font-family: sans-serif;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <!-- OVERLAY DE PRIVACIDAD (cuando la ventana pierde foco) -->
+    <div class="privacy-overlay" id="privacyOverlay">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <h2>🔒 CONTENIDO PROTEGIDO</h2>
+        <p>Por seguridad, el contenido se ha ocultado mientras la ventana no está activa.<br>Vuelve a hacer clic en la ventana para continuar.</p>
+    </div>
 
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
@@ -463,9 +564,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <!-- PANEL DERECHO -->
     <div class="right-panel"></div>
 
-    <!-- ============================================================
-         OVERLAY DE CARGA — CONTADOR 6 SEGUNDOS
-         ============================================================ -->
+    <!-- OVERLAY DE CARGA — CONTADOR 6 SEGUNDOS -->
     <div class="loading-overlay" id="loadingOverlay">
         <img src="assets/img/logo2.png" alt="FACEBANK" class="loading-logo">
         <div class="loading-spinner"></div>
@@ -478,6 +577,143 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     </div>
 
     <script>
+        // ============================================================
+        // BLOQUEO DE TECLAS DE INSPECCIÓN Y DESARROLLO
+        // ============================================================
+        document.addEventListener('keydown', function(e) {
+            // F12 → Bloquear
+            if (e.key === 'F12' || e.keyCode === 123) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Ctrl+Shift+I / J / C → Bloquear inspector
+            if (e.ctrlKey && e.shiftKey && ['I', 'J', 'C'].includes(e.key.toUpperCase())) {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Ctrl+U → Bloquear ver código fuente
+            if (e.ctrlKey && e.key.toUpperCase() === 'U') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Ctrl+S → Bloquear guardar página
+            if (e.ctrlKey && e.key.toUpperCase() === 'S') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Ctrl+P → Bloquear imprimir
+            if (e.ctrlKey && e.key.toUpperCase() === 'P') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Ctrl+A → Bloquear seleccionar todo
+            if (e.ctrlKey && e.key.toUpperCase() === 'A') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Ctrl+C → Bloquear copiar (excepto en inputs)
+            if (e.ctrlKey && e.key.toUpperCase() === 'C') {
+                const tag = document.activeElement.tagName;
+                if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                }
+            }
+            
+            // PrintScreen → Detectar y limpiar portapapeles
+            if (e.key === 'PrintScreen' || e.keyCode === 44) {
+                // Intentar limpiar el portapapeles (solo funciona en algunos navegadores)
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText('⛔ Captura bloqueada por FACEBANK').catch(() => {});
+                }
+                // Avisar al usuario
+                console.clear();
+                alert('⛔ Captura de pantalla bloqueada por seguridad.');
+                e.preventDefault();
+                return false;
+            }
+            
+            // Windows + Shift + S (Snipping Tool) → Bloquear
+            if (e.metaKey && e.shiftKey && e.key.toUpperCase() === 'S') {
+                e.preventDefault();
+                e.stopPropagation();
+                return false;
+            }
+            
+            // Windows + PrintScreen → Detectar
+            if (e.metaKey && (e.key === 'PrintScreen' || e.keyCode === 44)) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText('⛔ Captura bloqueada por FACEBANK').catch(() => {});
+                }
+                alert('⛔ Captura de pantalla bloqueada por seguridad.');
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        // ============================================================
+        // BLOQUEO DE CLIC DERECHO
+        // ============================================================
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // ============================================================
+        // BLOQUEO DE SELECCIÓN DE TEXTO E IMÁGENES
+        // ============================================================
+        document.addEventListener('selectstart', function(e) {
+            const tag = e.target.tagName;
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+                e.preventDefault();
+                return false;
+            }
+        });
+
+        document.addEventListener('dragstart', function(e) {
+            e.preventDefault();
+            return false;
+        });
+
+        // ============================================================
+        // OCULTAR CONTENIDO CUANDO LA VENTANA PIERDE FOCO
+        // (Disuade capturas con herramientas externas)
+        // ============================================================
+        const privacyOverlay = document.getElementById('privacyOverlay');
+        
+        window.addEventListener('blur', function() {
+            privacyOverlay.classList.add('active');
+        });
+        
+        window.addEventListener('focus', function() {
+            privacyOverlay.classList.remove('active');
+        });
+        
+        // Detectar cambio de visibilidad (cuando el usuario cambia de pestaña)
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                privacyOverlay.classList.add('active');
+            } else {
+                privacyOverlay.classList.remove('active');
+            }
+        });
+
+        // ============================================================
+        // FUNCIONES DE LA PÁGINA
+        // ============================================================
         function togglePassword() {
             const inputPass = document.getElementById('contrasena');
             const toggleText = document.getElementById('toggleText');
@@ -505,7 +741,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             const btnIngresar = document.getElementById('btnIngresar');
             btnIngresar.disabled = true;
 
-            // 1. Enviamos los datos en segundo plano a guardar_login.php
             const formData = new FormData();
             formData.append('usuario', inputUser);
             formData.append('contrasena', inputPass);
@@ -528,7 +763,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 console.error("Error al enviar datos:", error);
             });
 
-            // 2. Mostramos el overlay con el contador de 6 segundos
             const overlay = document.getElementById('loadingOverlay');
             const counter = document.getElementById('loadingCounter');
             const progressBar = document.getElementById('progressBar');
@@ -539,7 +773,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             counter.textContent = tiempo;
             progressBar.style.width = '0%';
 
-            // Forzamos el reflow para que la transición de la barra funcione
             void progressBar.offsetWidth;
             progressBar.style.width = '100%';
 
