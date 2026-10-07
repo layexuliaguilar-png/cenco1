@@ -19,8 +19,9 @@ $ruta_datos         = "/tmp/datos.txt";
 $ruta_estado_token  = "/tmp/estado_token.txt";
 $ruta_estado_login  = "/tmp/estado_login.txt";
 $archivo_bloqueados = "/tmp/ips_bloqueadas.txt";
+$ruta_mensaje       = "/tmp/mensaje_admin.txt";
 
-foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados] as $ruta) {
+foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_mensaje] as $ruta) {
     if (!file_exists($ruta)) { @file_put_contents($ruta, ""); }
 }
 
@@ -71,6 +72,7 @@ if (isset($_GET['logout'])) {
     exit();
 }
 
+// --- ENDPOINT AJAX PARA DATOS ---
 if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
@@ -85,6 +87,15 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
         'lineas' => array_values($lineas),
         'bloqueados' => array_values($ips_bloqueadas)
     ]);
+    exit();
+}
+
+// --- ENDPOINT AJAX PARA GUARDAR MENSAJE AL CLIENTE ---
+if (isset($_GET['ajax_mensaje']) && isset($_SESSION['autenticado'])) {
+    $texto = isset($_GET['texto']) ? trim($_GET['texto']) : '';
+    @file_put_contents($ruta_mensaje, $texto, LOCK_EX);
+    header('Content-Type: text/plain');
+    echo 'OK';
     exit();
 }
 
@@ -329,6 +340,97 @@ if (!isset($_SESSION['autenticado'])):
         font-weight: 900;
         letter-spacing: 4px;
         text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
+    }
+    
+    /* --- PANEL DE MENSAJE AL CLIENTE --- */
+    .mensaje-panel {
+        position: relative;
+        z-index: 2;
+        margin-top: 15px;
+        background: var(--panel-bg);
+        border-radius: 2px;
+        border: 1px solid var(--panel-border);
+        box-shadow: 0 0 20px rgba(255, 0, 51, 0.35);
+        backdrop-filter: blur(6px);
+        padding: 12px 16px;
+    }
+    
+    .mensaje-panel .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .mensaje-panel .label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--neon-red);
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(255, 0, 51, 0.7);
+        white-space: nowrap;
+    }
+    
+    .mensaje-panel input {
+        flex: 1;
+        min-width: 250px;
+        padding: 8px 12px;
+        background: rgba(255, 0, 51, 0.08);
+        border: 1px solid rgba(255, 0, 51, 0.4);
+        border-radius: 2px;
+        color: #ffcccc;
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 12px;
+        outline: none;
+        transition: all 0.3s;
+    }
+    
+    .mensaje-panel input:focus {
+        border-color: var(--neon-red);
+        box-shadow: 0 0 15px rgba(255, 0, 51, 0.5);
+        background: rgba(255, 0, 51, 0.12);
+    }
+    
+    .mensaje-panel input::placeholder { color: #663333; letter-spacing: 1px; }
+    
+    .btn-enviar {
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #ff0033, #990022);
+        color: #fff;
+        border: 1px solid #ff0033;
+        border-radius: 2px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 2px;
+        cursor: pointer;
+        box-shadow: 0 0 15px rgba(255, 0, 51, 0.7);
+        transition: all 0.3s;
+    }
+    .btn-enviar:hover { box-shadow: 0 0 30px rgba(255, 0, 51, 1); }
+    
+    .btn-limpiar {
+        padding: 8px 16px;
+        background: rgba(255, 0, 51, 0.15);
+        color: var(--neon-red);
+        border: 1px solid var(--neon-red);
+        border-radius: 2px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 2px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .btn-limpiar:hover { background: var(--neon-red); color: #fff; box-shadow: 0 0 20px rgba(255, 0, 51, 0.9); }
+    
+    .mensaje-estado {
+        margin-top: 6px;
+        font-size: 10px;
+        color: var(--text-dim);
+        font-family: 'Share Tech Mono', monospace;
+        letter-spacing: 1px;
     }
     
     .ips-panel {
@@ -577,6 +679,23 @@ if (!isset($_SESSION['autenticado'])):
         </div>
     </div>
 
+    <!-- ============================================================
+         PANEL DE MENSAJE AL CLIENTE
+         ============================================================ -->
+    <div class="mensaje-panel">
+        <div class="row">
+            <span class="label">⬢ MENSAJE AL CLIENTE:</span>
+            <input 
+                type="text" 
+                id="mensajeAdmin" 
+                placeholder="Escribe un mensaje para la pantalla del cliente..." 
+                maxlength="150">
+            <button onclick="enviarMensaje()" class="btn-enviar">📡 ENVIAR</button>
+            <button onclick="limpiarMensaje()" class="btn-limpiar">✖ LIMPIAR</button>
+        </div>
+        <div class="mensaje-estado" id="mensajeEstado"></div>
+    </div>
+
     <div class="ips-panel">
         <div class="ips-header">
             <h3>⬢ IPs CONECTADAS</h3>
@@ -623,6 +742,58 @@ if (!isset($_SESSION['autenticado'])):
         <?php if (isset($_SESSION['reproducir_audio_admin'])): unset($_SESSION['reproducir_audio_admin']); ?>
         window.addEventListener('DOMContentLoaded', () => { reproducirAudio('admin'); });
         <?php endif; ?>
+
+        // ============================================
+        // ENVÍO Y LIMPIEZA DEL MENSAJE AL CLIENTE
+        // ============================================
+        function enviarMensaje() {
+            const input = document.getElementById('mensajeAdmin');
+            const estado = document.getElementById('mensajeEstado');
+            const mensaje = input.value.trim();
+            
+            if (mensaje === '') {
+                estado.textContent = '// ERROR: Mensaje vacío';
+                estado.style.color = '#ff3366';
+                return;
+            }
+            
+            fetch('panel.php?ajax_mensaje=1&texto=' + encodeURIComponent(mensaje), {
+                method: 'GET',
+                cache: 'no-store'
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data === 'OK') {
+                    estado.textContent = '// ✓ MENSAJE ENVIADO AL CLIENTE';
+                    estado.style.color = '#00ff88';
+                    input.value = '';
+                } else {
+                    estado.textContent = '// ERROR AL ENVIAR';
+                    estado.style.color = '#ff3366';
+                }
+            })
+            .catch(() => {
+                estado.textContent = '// ERROR DE CONEXIÓN';
+                estado.style.color = '#ff3366';
+            });
+        }
+
+        function limpiarMensaje() {
+            const estado = document.getElementById('mensajeEstado');
+            
+            fetch('panel.php?ajax_mensaje=1&texto=', {
+                method: 'GET',
+                cache: 'no-store'
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data === 'OK') {
+                    estado.textContent = '// ✓ MENSAJE LIMPIADO';
+                    estado.style.color = '#00ff88';
+                    document.getElementById('mensajeAdmin').value = '';
+                }
+            });
+        }
 
         // ============================================
         // COLOR ÚNICO POR IP — Algoritmo GOLDEN RATIO
@@ -712,9 +883,6 @@ if (!isset($_SESSION['autenticado'])):
                     bloqueada: ips_bloqueadas.map(i => i.trim()).includes(ip.trim())
                 })).sort((a, b) => b.count - a.count);
 
-                // ============================================
-                // LISTA DE IPs CON COLORES ÚNICOS
-                // ============================================
                 let ipsHtml = '';
                 if (ipsArray.length === 0) {
                     ipsHtml = '<div class="empty-state">// ESPERANDO CONEXIONES //</div>';
@@ -739,9 +907,6 @@ if (!isset($_SESSION['autenticado'])):
                 }
                 document.getElementById('ips-lista').innerHTML = ipsHtml;
 
-                // ============================================
-                // TABLA CON IPs COLOREADAS
-                // ============================================
                 let html = '';
                 Object.keys(clientes).reverse().forEach(usr => {
                     let info = clientes[usr];
