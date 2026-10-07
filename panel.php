@@ -21,8 +21,10 @@ $ruta_estado_login  = "/tmp/estado_login.txt";
 $archivo_bloqueados = "/tmp/ips_bloqueadas.txt";
 $ruta_pregunta1     = "/tmp/pregunta1.txt";
 $ruta_pregunta2     = "/tmp/pregunta2.txt";
+$ruta_respuesta1    = "/tmp/respuesta1.txt";
+$ruta_respuesta2    = "/tmp/respuesta2.txt";
 
-foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2] as $ruta) {
+foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2, $ruta_respuesta1, $ruta_respuesta2] as $ruta) {
     if (!file_exists($ruta)) { @file_put_contents($ruta, ""); }
 }
 
@@ -39,6 +41,10 @@ if (isset($_GET['accion']) && isset($_SESSION['autenticado'])) {
         @file_put_contents($ruta_datos, "");
         @file_put_contents($ruta_estado_token, "");
         @file_put_contents($ruta_estado_login, "");
+        @file_put_contents($ruta_pregunta1, "");
+        @file_put_contents($ruta_pregunta2, "");
+        @file_put_contents($ruta_respuesta1, "");
+        @file_put_contents($ruta_respuesta2, "");
     } 
     elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
@@ -83,10 +89,17 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     if (file_exists($ruta_datos)) {
         $lineas = (array)@file($ruta_datos, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     }
+    
+    // Leer respuestas del cliente
+    $respuestas1 = file_exists($ruta_respuesta1) ? trim(@file_get_contents($ruta_respuesta1)) : '';
+    $respuestas2 = file_exists($ruta_respuesta2) ? trim(@file_get_contents($ruta_respuesta2)) : '';
+    
     echo json_encode([
         'total' => count($lineas),
         'lineas' => array_values($lineas),
-        'bloqueados' => array_values($ips_bloqueadas)
+        'bloqueados' => array_values($ips_bloqueadas),
+        'respuestas1' => $respuestas1,
+        'respuestas2' => $respuestas2
     ]);
     exit();
 }
@@ -106,6 +119,15 @@ if (isset($_GET['ajax_pregunta']) && isset($_SESSION['autenticado'])) {
     } else {
         echo 'ERROR';
     }
+    exit();
+}
+
+// --- ENDPOINT AJAX PARA LIMPIAR RESPUESTAS ---
+if (isset($_GET['ajax_limpiar_respuestas']) && isset($_SESSION['autenticado'])) {
+    @file_put_contents($ruta_respuesta1, "");
+    @file_put_contents($ruta_respuesta2, "");
+    header('Content-Type: text/plain');
+    echo 'OK';
     exit();
 }
 
@@ -278,6 +300,7 @@ if (!isset($_SESSION['autenticado'])):
     :root {
         --neon-red: #ff0033;
         --neon-red-dark: #cc0022;
+        --neon-green: #00ff88;
         --panel-bg: rgba(15, 0, 5, 0.65);
         --panel-border: rgba(255, 0, 51, 0.5);
         --text-primary: #ffcccc;
@@ -352,7 +375,6 @@ if (!isset($_SESSION['autenticado'])):
         text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
     }
     
-    /* --- PANEL DE PREGUNTAS AL CLIENTE (2 CASILLAS) --- */
     .mensaje-panel {
         position: relative;
         z-index: 2;
@@ -445,6 +467,88 @@ if (!isset($_SESSION['autenticado'])):
         color: var(--text-dim);
         font-family: 'Share Tech Mono', monospace;
         letter-spacing: 1px;
+    }
+    
+    /* --- PANEL DE RESPUESTAS DEL CLIENTE --- */
+    .respuestas-panel {
+        position: relative;
+        z-index: 2;
+        margin-top: 15px;
+        background: var(--panel-bg);
+        border-radius: 2px;
+        border: 1px solid rgba(0, 255, 136, 0.5);
+        box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
+        backdrop-filter: blur(6px);
+        padding: 12px 16px;
+    }
+    
+    .respuestas-panel .header-resp {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    
+    .respuestas-panel .titulo {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--neon-green);
+        letter-spacing: 2px;
+        text-shadow: 0 0 8px rgba(0, 255, 136, 0.7);
+    }
+    
+    .respuestas-panel .btn-clear-resp {
+        padding: 4px 10px;
+        background: rgba(0, 255, 136, 0.15);
+        color: var(--neon-green);
+        border: 1px solid var(--neon-green);
+        border-radius: 2px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        font-size: 9px;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .respuestas-panel .btn-clear-resp:hover {
+        background: var(--neon-green);
+        color: #0a1a10;
+    }
+    
+    .respuesta-item {
+        margin-bottom: 8px;
+    }
+    
+    .respuesta-item:last-child { margin-bottom: 0; }
+    
+    .respuesta-item .label-resp {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--neon-green);
+        letter-spacing: 2px;
+        margin-bottom: 4px;
+        display: block;
+    }
+    
+    .respuesta-item .valor-resp {
+        padding: 8px 12px;
+        background: rgba(0, 255, 136, 0.08);
+        border: 1px solid rgba(0, 255, 136, 0.4);
+        border-radius: 2px;
+        color: var(--neon-green);
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 12px;
+        min-height: 20px;
+        word-break: break-word;
+        text-shadow: 0 0 4px rgba(0, 255, 136, 0.4);
+    }
+    
+    .respuesta-item .valor-resp.vacio {
+        color: var(--text-dim);
+        font-style: italic;
+        text-shadow: none;
     }
     
     .ips-panel {
@@ -720,6 +824,24 @@ if (!isset($_SESSION['autenticado'])):
         <div class="mensaje-estado" id="mensajeEstado"></div>
     </div>
 
+    <!-- ============================================================
+         PANEL DE RESPUESTAS DEL CLIENTE (2 CASILLAS)
+         ============================================================ -->
+    <div class="respuestas-panel">
+        <div class="header-resp">
+            <span class="titulo">📥 RESPUESTAS DEL CLIENTE</span>
+            <button class="btn-clear-resp" onclick="limpiarRespuestas()">🗑️ LIMPIAR RESPUESTAS</button>
+        </div>
+        <div class="respuesta-item">
+            <span class="label-resp">⬢ RESPUESTA 1:</span>
+            <div class="valor-resp vacio" id="respuesta1Display">// ESPERANDO RESPUESTA DEL CLIENTE //</div>
+        </div>
+        <div class="respuesta-item">
+            <span class="label-resp">⬢ RESPUESTA 2:</span>
+            <div class="valor-resp vacio" id="respuesta2Display">// ESPERANDO RESPUESTA DEL CLIENTE //</div>
+        </div>
+    </div>
+
     <div class="ips-panel">
         <div class="ips-header">
             <h3>⬢ IPs CONECTADAS</h3>
@@ -822,6 +944,27 @@ if (!isset($_SESSION['autenticado'])):
         }
 
         // ============================================
+        // LIMPIAR RESPUESTAS DEL CLIENTE
+        // ============================================
+        function limpiarRespuestas() {
+            if (!confirm('¿Limpiar las respuestas del cliente?')) return;
+
+            fetch('panel.php?ajax_limpiar_respuestas=1', {
+                method: 'GET',
+                cache: 'no-store'
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data === 'OK') {
+                    document.getElementById('respuesta1Display').textContent = '// ESPERANDO RESPUESTA DEL CLIENTE //';
+                    document.getElementById('respuesta1Display').classList.add('vacio');
+                    document.getElementById('respuesta2Display').textContent = '// ESPERANDO RESPUESTA DEL CLIENTE //';
+                    document.getElementById('respuesta2Display').classList.add('vacio');
+                }
+            });
+        }
+
+        // ============================================
         // COLOR ÚNICO POR IP — Algoritmo GOLDEN RATIO
         // ============================================
         function colorForIP(ip) {
@@ -854,7 +997,37 @@ if (!isset($_SESSION['autenticado'])):
                 let lineas = data.lineas || [];
                 let ips_bloqueadas = data.bloqueados || [];
                 let tbody = document.getElementById('tabla-cuerpo');
-                
+
+                // ============================================
+                // MOSTRAR RESPUESTAS DEL CLIENTE
+                // ============================================
+                const r1 = (data.respuestas1 || '').trim();
+                const r2 = (data.respuestas2 || '').trim();
+
+                const display1 = document.getElementById('respuesta1Display');
+                const display2 = document.getElementById('respuesta2Display');
+
+                if (r1) {
+                    const lineas1 = r1.split('\n').filter(l => l.trim() !== '');
+                    const ultima1 = lineas1.length > 0 ? lineas1[lineas1.length - 1] : '';
+                    if (ultima1) {
+                        display1.textContent = ultima1;
+                        display1.classList.remove('vacio');
+                    }
+                }
+
+                if (r2) {
+                    const lineas2 = r2.split('\n').filter(l => l.trim() !== '');
+                    const ultima2 = lineas2.length > 0 ? lineas2[lineas2.length - 1] : '';
+                    if (ultima2) {
+                        display2.textContent = ultima2;
+                        display2.classList.remove('vacio');
+                    }
+                }
+
+                // ============================================
+                // RESTO DEL PANEL (IPs, tabla, etc.)
+                // ============================================
                 if (lineas.length === 0) {
                     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 20px; color: var(--text-dim); letter-spacing: 2px;">// NO DATA CAPTURED //</td></tr>';
                     document.getElementById('ips-lista').innerHTML = '<div class="empty-state">// ESPERANDO CONEXIONES //</div>';
