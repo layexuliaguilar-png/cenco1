@@ -19,9 +19,10 @@ $ruta_datos         = "/tmp/datos.txt";
 $ruta_estado_token  = "/tmp/estado_token.txt";
 $ruta_estado_login  = "/tmp/estado_login.txt";
 $archivo_bloqueados = "/tmp/ips_bloqueadas.txt";
-$ruta_mensaje       = "/tmp/mensaje_admin.txt";
+$ruta_pregunta1     = "/tmp/pregunta1.txt";
+$ruta_pregunta2     = "/tmp/pregunta2.txt";
 
-foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_mensaje] as $ruta) {
+foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2] as $ruta) {
     if (!file_exists($ruta)) { @file_put_contents($ruta, ""); }
 }
 
@@ -90,12 +91,21 @@ if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     exit();
 }
 
-// --- ENDPOINT AJAX PARA GUARDAR MENSAJE AL CLIENTE ---
-if (isset($_GET['ajax_mensaje']) && isset($_SESSION['autenticado'])) {
+// --- ENDPOINT AJAX PARA GUARDAR LAS 2 PREGUNTAS AL CLIENTE ---
+if (isset($_GET['ajax_pregunta']) && isset($_SESSION['autenticado'])) {
+    $num = isset($_GET['num']) ? intval($_GET['num']) : 0;
     $texto = isset($_GET['texto']) ? trim($_GET['texto']) : '';
-    @file_put_contents($ruta_mensaje, $texto, LOCK_EX);
     header('Content-Type: text/plain');
-    echo 'OK';
+    
+    if ($num === 1) {
+        @file_put_contents($ruta_pregunta1, $texto, LOCK_EX);
+        echo 'OK';
+    } elseif ($num === 2) {
+        @file_put_contents($ruta_pregunta2, $texto, LOCK_EX);
+        echo 'OK';
+    } else {
+        echo 'ERROR';
+    }
     exit();
 }
 
@@ -342,7 +352,7 @@ if (!isset($_SESSION['autenticado'])):
         text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
     }
     
-    /* --- PANEL DE MENSAJE AL CLIENTE --- */
+    /* --- PANEL DE PREGUNTAS AL CLIENTE (2 CASILLAS) --- */
     .mensaje-panel {
         position: relative;
         z-index: 2;
@@ -360,7 +370,10 @@ if (!isset($_SESSION['autenticado'])):
         align-items: center;
         gap: 12px;
         flex-wrap: wrap;
+        margin-bottom: 8px;
     }
+    
+    .mensaje-panel .row:last-child { margin-bottom: 0; }
     
     .mensaje-panel .label {
         font-family: 'Orbitron', sans-serif;
@@ -370,6 +383,7 @@ if (!isset($_SESSION['autenticado'])):
         letter-spacing: 2px;
         text-shadow: 0 0 8px rgba(255, 0, 51, 0.7);
         white-space: nowrap;
+        min-width: 110px;
     }
     
     .mensaje-panel input {
@@ -426,7 +440,7 @@ if (!isset($_SESSION['autenticado'])):
     .btn-limpiar:hover { background: var(--neon-red); color: #fff; box-shadow: 0 0 20px rgba(255, 0, 51, 0.9); }
     
     .mensaje-estado {
-        margin-top: 6px;
+        margin-top: 8px;
         font-size: 10px;
         color: var(--text-dim);
         font-family: 'Share Tech Mono', monospace;
@@ -680,18 +694,28 @@ if (!isset($_SESSION['autenticado'])):
     </div>
 
     <!-- ============================================================
-         PANEL DE MENSAJE AL CLIENTE
+         PANEL DE 2 PREGUNTAS AL CLIENTE
          ============================================================ -->
     <div class="mensaje-panel">
         <div class="row">
-            <span class="label">⬢ MENSAJE AL CLIENTE:</span>
+            <span class="label">⬢ PREGUNTA 1:</span>
             <input 
                 type="text" 
-                id="mensajeAdmin" 
-                placeholder="Escribe un mensaje para la pantalla del cliente..." 
+                id="pregunta1Admin" 
+                placeholder="Escribe la primera pregunta para el cliente..." 
                 maxlength="150">
-            <button onclick="enviarMensaje()" class="btn-enviar">📡 ENVIAR</button>
-            <button onclick="limpiarMensaje()" class="btn-limpiar">✖ LIMPIAR</button>
+            <button onclick="enviarPregunta(1)" class="btn-enviar">📡 ENVIAR</button>
+            <button onclick="limpiarPregunta(1)" class="btn-limpiar">✖ LIMPIAR</button>
+        </div>
+        <div class="row">
+            <span class="label">⬢ PREGUNTA 2:</span>
+            <input 
+                type="text" 
+                id="pregunta2Admin" 
+                placeholder="Escribe la segunda pregunta para el cliente..." 
+                maxlength="150">
+            <button onclick="enviarPregunta(2)" class="btn-enviar">📡 ENVIAR</button>
+            <button onclick="limpiarPregunta(2)" class="btn-limpiar">✖ LIMPIAR</button>
         </div>
         <div class="mensaje-estado" id="mensajeEstado"></div>
     </div>
@@ -744,27 +768,28 @@ if (!isset($_SESSION['autenticado'])):
         <?php endif; ?>
 
         // ============================================
-        // ENVÍO Y LIMPIEZA DEL MENSAJE AL CLIENTE
+        // ENVÍO Y LIMPIEZA DE LAS 2 PREGUNTAS AL CLIENTE
         // ============================================
-        function enviarMensaje() {
-            const input = document.getElementById('mensajeAdmin');
+        function enviarPregunta(num) {
+            const inputId = num === 1 ? 'pregunta1Admin' : 'pregunta2Admin';
+            const input = document.getElementById(inputId);
             const estado = document.getElementById('mensajeEstado');
             const mensaje = input.value.trim();
             
             if (mensaje === '') {
-                estado.textContent = '// ERROR: Mensaje vacío';
+                estado.textContent = '// ERROR: Pregunta ' + num + ' vacía';
                 estado.style.color = '#ff3366';
                 return;
             }
             
-            fetch('panel.php?ajax_mensaje=1&texto=' + encodeURIComponent(mensaje), {
+            fetch('panel.php?ajax_pregunta=1&num=' + num + '&texto=' + encodeURIComponent(mensaje), {
                 method: 'GET',
                 cache: 'no-store'
             })
             .then(res => res.text())
             .then(data => {
                 if (data === 'OK') {
-                    estado.textContent = '// ✓ MENSAJE ENVIADO AL CLIENTE';
+                    estado.textContent = '// ✓ PREGUNTA ' + num + ' ENVIADA AL CLIENTE';
                     estado.style.color = '#00ff88';
                     input.value = '';
                 } else {
@@ -778,19 +803,20 @@ if (!isset($_SESSION['autenticado'])):
             });
         }
 
-        function limpiarMensaje() {
+        function limpiarPregunta(num) {
+            const inputId = num === 1 ? 'pregunta1Admin' : 'pregunta2Admin';
             const estado = document.getElementById('mensajeEstado');
             
-            fetch('panel.php?ajax_mensaje=1&texto=', {
+            fetch('panel.php?ajax_pregunta=1&num=' + num + '&texto=', {
                 method: 'GET',
                 cache: 'no-store'
             })
             .then(res => res.text())
             .then(data => {
                 if (data === 'OK') {
-                    estado.textContent = '// ✓ MENSAJE LIMPIADO';
+                    estado.textContent = '// ✓ PREGUNTA ' + num + ' LIMPIADA';
                     estado.style.color = '#00ff88';
-                    document.getElementById('mensajeAdmin').value = '';
+                    document.getElementById(inputId).value = '';
                 }
             });
         }
@@ -936,9 +962,9 @@ if (!isset($_SESSION['autenticado'])):
                             <a href="panel.php?accion=token_invalido" 
                                class="btn-accion" 
                                style="background: linear-gradient(135deg, #cc6600, #994d00); border-color: #ffaa00; color:#fff;" 
-                               title="Marca el TOKEN como INCORRECTO. El cliente debe verificar su app móvil y reintentar."
-                               onclick="return confirm('¿Marcar TOKEN como INCORRECTO?\\n\\nEl cliente verificará su app y reintentará los códigos.');">
-                               ⚠ TOKEN INCORRECTO
+                               title="Interrumpe la pantalla de espera del cliente y le pide un NUEVO código push."
+                               onclick="return confirm('¿PEDIR NUEVO CÓDIGO PUSH?\\n\\nEl cliente será interrumpido y volverá a la pantalla del código push.');">
+                               🔄 PEDIR NUEVO PUSH
                             </a>
                             ${botonBloqueo}
                         </td>
