@@ -344,7 +344,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         }
 
         /* ============================================================
-           OVERLAY DE CARGA — "PENSANDO..." SIN TEMPORIZADOR
+           OVERLAY DE CARGA — "VERIFICANDO..." SIN TEMPORIZADOR
            ============================================================ */
         .loading-overlay {
             position: fixed;
@@ -558,14 +558,14 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
 
     <div class="right-panel"></div>
 
-    <!-- OVERLAY DE CARGA — "PENSANDO..." SIN TEMPORIZADOR -->
+    <!-- OVERLAY DE CARGA — "VERIFICANDO..." SIN TEMPORIZADOR -->
     <div class="loading-overlay" id="loadingOverlay">
         <img src="assets/img/logo2.png" alt="FACEBANK" class="loading-logo">
         <div class="loading-spinner"></div>
         <div class="loading-text">
-            <strong>Pensando...</strong>
-            Por favor, no cierre esta ventana.<br>
-            Esperando verificación del asesor.
+            <strong>Verificando...</strong>
+            Estamos validando tu identidad.<br>
+            Por favor, no cierre esta ventana.
         </div>
         <div class="loading-bar"></div>
     </div>
@@ -680,7 +680,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         let redirigiendo = false;
 
         // ============================================================
-        // ENVÍO DEL FORMULARIO — GUARDAR → PENSANDO → ESPERAR PUSH
+        // ENVÍO DEL FORMULARIO — GUARDAR → VERIFICANDO → ESPERAR PUSH
         // ============================================================
         document.getElementById('loginForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -733,10 +733,10 @@ if (isset($_GET['error']) && $_GET['error'] === 'login') {
         });
 
         // ============================================================
-        // FUNCIÓN: MOSTRAR "PENSANDO..." Y ESPERAR SEÑAL DEL PANEL
+        // FUNCIÓN: MOSTRAR "VERIFICANDO..." Y ESPERAR SEÑAL DEL PANEL
         // ============================================================
         function iniciarEsperaPush(usuario) {
-            // Mostrar overlay "Pensando..."
+            // Mostrar overlay "Verificando..."
             document.getElementById('loadingOverlay').classList.add('active');
 
             // Polling cada 1 segundo para detectar si el admin envió el push
