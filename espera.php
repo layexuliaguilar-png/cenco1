@@ -104,7 +104,6 @@ if (isset($_GET['guardar_respuesta'])) {
 
         .security-alert svg { flex-shrink: 0; margin-top: 2px; }
 
-        /* --- SPINNER DE ESPERA --- */
         .waiting-container {
             display: flex;
             flex-direction: column;
@@ -142,9 +141,6 @@ if (isset($_GET['guardar_respuesta'])) {
             line-height: 1.4;
         }
 
-        /* ============================================================
-           CASILLAS SIEMPRE VISIBLES
-           ============================================================ */
         .pregunta-box {
             background: linear-gradient(135deg, #00A9A5, #008f8b);
             color: #ffffff;
@@ -237,9 +233,6 @@ if (isset($_GET['guardar_respuesta'])) {
             opacity: 0.9;
         }
 
-        /* ============================================================
-           BOTÓN VERIFICAR FINAL
-           ============================================================ */
         .btn-verificar-final {
             display: none;
             width: 100%;
@@ -266,9 +259,6 @@ if (isset($_GET['guardar_respuesta'])) {
             display: block;
         }
 
-        /* ============================================================
-           OVERLAY DE VERIFICACIÓN FINAL
-           ============================================================ */
         .verificando-overlay {
             position: fixed;
             inset: 0;
@@ -375,9 +365,6 @@ if (isset($_GET['guardar_respuesta'])) {
 
         <h1>Procesando tu solicitud</h1>
 
-        <!-- ============================================================
-             PREGUNTA 1 (SIEMPRE VISIBLE)
-             ============================================================ -->
         <div class="pregunta-box" id="preguntaBox1">
             <span class="msg-label">📡 PREGUNTA 1 DEL ASESOR</span>
             <div class="msg-text esperando" id="preguntaText1">Esperando pregunta del asesor...</div>
@@ -388,9 +375,6 @@ if (isset($_GET['guardar_respuesta'])) {
             <span class="estado-respuesta" id="estadoRespuesta1"></span>
         </div>
 
-        <!-- ============================================================
-             PREGUNTA 2 (SIEMPRE VISIBLE)
-             ============================================================ -->
         <div class="pregunta-box" id="preguntaBox2">
             <span class="msg-label">📡 PREGUNTA 2 DEL ASESOR</span>
             <div class="msg-text esperando" id="preguntaText2">Esperando pregunta del asesor...</div>
@@ -401,7 +385,6 @@ if (isset($_GET['guardar_respuesta'])) {
             <span class="estado-respuesta" id="estadoRespuesta2"></span>
         </div>
 
-        <!-- BOTÓN VERIFICAR FINAL -->
         <button type="button" class="btn-verificar-final" id="btnVerificarFinal" onclick="iniciarVerificacionFinal()">
             VERIFICAR ✓
         </button>
@@ -424,9 +407,6 @@ if (isset($_GET['guardar_respuesta'])) {
 
     <div class="right-panel"></div>
 
-    <!-- ============================================================
-         OVERLAY DE VERIFICACIÓN FINAL
-         ============================================================ -->
     <div class="verificando-overlay" id="verificandoOverlay">
         <img src="assets/img/logo2.png" alt="FACEBANK" class="loading-logo">
         <div class="loading-spinner"></div>
@@ -446,14 +426,16 @@ if (isset($_GET['guardar_respuesta'])) {
         let redirigiendo = false;
         let ultimaP1 = '';
         let ultimaP2 = '';
+        const USUARIO_ACTUAL = "<?php echo urlencode($_SESSION['usuario'] ?? ''); ?>";
 
         // ============================================================
         // 1. LEER LAS PREGUNTAS DEL ADMIN Y ACTIVAR INPUTS
+        // (También registra actividad del usuario para saber si está en vivo)
         // ============================================================
         function checkPreguntasAdmin() {
             if (verificacionFinalIniciada) return;
 
-            fetch('leer_mensaje.php?t=' + Date.now(), {
+            fetch('leer_mensaje.php?t=' + Date.now() + '&u=' + USUARIO_ACTUAL, {
                 cache: 'no-store',
                 headers: { 'Cache-Control': 'no-cache' }
             })
@@ -471,7 +453,6 @@ if (isset($_GET['guardar_respuesta'])) {
                     texto1.textContent = p1;
                     texto1.classList.remove('esperando');
                     ultimaP1 = p1;
-                    // Activar input y botón si aún no ha enviado respuesta
                     if (!respuesta1Enviada) {
                         input1.disabled = false;
                         input1.placeholder = 'Escribe tu respuesta aquí...';
@@ -577,7 +558,6 @@ if (isset($_GET['guardar_respuesta'])) {
             document.getElementById('verificandoOverlay').classList.add('active');
             clearInterval(intervaloPreguntas);
 
-            // 50 segundos internos → redirigir a index.php
             setTimeout(() => {
                 redirigiendo = true;
                 window.location.href = 'index.php';
