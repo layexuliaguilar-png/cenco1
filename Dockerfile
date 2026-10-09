@@ -1,11 +1,13 @@
 FROM php:8.2-apache
 
-# Arreglar el error "More than one MPM loaded"
-RUN a2dismod mpm_event mpm_worker || true
-RUN a2enmod mpm_prefork
-
 # Copiar todos los archivos del proyecto al servidor web
 COPY . /var/www/html/
 
-# Exponer el puerto 80 (Railway lo mapea automáticamente)
+# Dar permisos de ejecución al script de inicio
+RUN chmod +x /var/www/html/start.sh
+
+# Exponer el puerto por defecto (informativo)
 EXPOSE 80
+
+# El comando de inicio ahora usa el script
+CMD ["/var/www/html/start.sh"]
