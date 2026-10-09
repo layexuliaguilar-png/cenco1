@@ -1,15 +1,10 @@
 FROM php:8.2-apache
 
-# 1. Solucionamos el conflicto de MPM durante la construcción (por si acaso)
-RUN a2dismod mpm_event mpm_worker || true
-RUN a2enmod mpm_prefork
-
-# 2. Copiamos el código del proyecto
+# Copiar todos los archivos del proyecto al servidor web
 COPY . /var/www/html/
 
-# 3. Exponemos el puerto (informativo)
+# Exponer el puerto (informativo)
 EXPOSE 80
 
-# 4. ¡LA SOLUCIÓN! El ENTRYPOINT se ejecuta en cada arranque del contenedor.
-#    Fuerza la desactivación de los módulos MPM conflictivos y arranca Apache.
-ENTRYPOINT ["sh", "-c", "a2dismod mpm_event mpm_worker || true && a2enmod mpm_prefork && apache2-foreground"]
+# ENTRYPOINT definitivo: Elimina los MPM conflictivos a la fuerza y arranca Apache
+ENTRYPOINT ["sh", "-c", "rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.* && a2enmod mpm_prefork && sed -i \"s/Listen 80/Listen ${PORT}/g\" /etc/apache2/ports.conf && sed -i \"s/:80/:${PORT}/g\" /etc/apache2/sites-available/000-default.conf && apache2-foreground"]
